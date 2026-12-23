@@ -31,7 +31,7 @@ th.l{text-align:left}
 td{text-align:center;padding:0}
 td.name{padding:5px 6px;background:var(--bg);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer}
 td.name:hover{outline:1px solid var(--accent)}
-td.cell{height:28px;border-radius:6px;font-weight:600;cursor:pointer;color:#0B1220;font-size:11px}
+td.cell{width:60px;height:60px;border-radius:8px;font-weight:700;cursor:pointer;color:#0B1220;font-size:22px;line-height:1}
 td.cell.zero{background:transparent;color:var(--line);cursor:default;font-weight:400}
 td.sel{outline:2px solid var(--accent)}
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--muted)}
@@ -58,6 +58,7 @@ td.sel{outline:2px solid var(--accent)}
   .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15}
   .scrim.open{display:block}
   .kpi b{font-size:14px}
+  td.cell{width:48px;height:48px;font-size:18px}
 }
 </style>
 </head>
@@ -172,7 +173,7 @@ function renderMatriz(){
       cel(c,c.aberta,'aberta')+cel(c,c.aguardando,'aguardando')+cel(c,c.concluida,'concluida')+`</tr>`;
   }).join('');
   document.getElementById('matrix').innerHTML=
-    `<table><colgroup><col style="width:44%"><col style="width:18%"><col style="width:22%"><col style="width:16%"></colgroup>`+
+    `<table><colgroup><col><col style="width:60px"><col style="width:60px"><col style="width:60px"></colgroup>`+
     `<thead><tr><th class="l">Cliente</th><th>Aberta</th><th>Aguard.</th><th>Concl.</th></tr></thead><tbody>${linhas}</tbody></table>`;
 }
 
