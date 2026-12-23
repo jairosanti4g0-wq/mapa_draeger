@@ -6,90 +6,103 @@
 <title>Pendências Dräger – Visão por cliente (protótipo)</title>
 <style>
 :root{--bg:#0B1220;--card:#131D33;--line:#22314F;--text:#E2E8F0;--muted:#8F9DB5;--accent:#0F9D7A;
---aberta:#60A5FA;--aguard:#FBBF24;--conc:#34D399;--w1:#FACC15;--w2:#F97316;--w3:#DC2626;--ok:#1E3A5F}
+--aberta:#60A5FA;--aguard:#FBBF24;--conc:#34D399;--w1:#FACC15;--w2:#F97316;--w3:#DC2626}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
-h1{font-size:17px;font-weight:600}
-.sub{color:var(--muted);font-size:12px}
-.kpis{display:flex;gap:10px;flex-wrap:wrap}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:110px}
-.kpi b{display:block;font-size:20px}
-.kpi span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
-.wrap{display:grid;grid-template-columns:minmax(420px,1.05fr) 1fr;gap:16px;padding:16px 18px}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
-.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px}
-.toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.toolbar input{flex:1;min-width:160px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 10px;font-size:13px}
-.chip{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
+html,body{height:100%}
+body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:13px;overflow-x:hidden}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+h1{font-size:15px;font-weight:600}
+.sub{color:var(--muted);font-size:11px}
+.kpis{display:flex;gap:6px;flex-wrap:wrap}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 10px}
+.kpi b{display:block;font-size:16px;line-height:1.1}
+.kpi span{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;padding:10px 12px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.panel h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;line-height:1.3}
+.toolbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font-size:12px}
+.chip{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 10px;font-size:11px;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-table{width:100%;border-collapse:separate;border-spacing:3px;font-size:12px}
-th{color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:4px}
-th.l,td.l{text-align:left}
+table{width:100%;border-collapse:separate;border-spacing:2px;font-size:11px;table-layout:fixed}
+th{color:var(--muted);font-weight:600;font-size:9px;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:3px 2px}
+th.l{text-align:left}
 td{text-align:center;padding:0}
-td.name{padding:6px 8px;background:var(--bg);border-radius:8px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+td.name{padding:5px 6px;background:var(--bg);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer}
 td.name:hover{outline:1px solid var(--accent)}
-td.cell{height:34px;min-width:52px;border-radius:8px;font-weight:600;cursor:pointer;color:#0B1220}
+td.cell{height:28px;border-radius:6px;font-weight:600;cursor:pointer;color:#0B1220;font-size:11px}
 td.cell.zero{background:transparent;color:var(--line);cursor:default;font-weight:400}
-.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
-.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(max-width:900px){.kanban{grid-template-columns:1fr}}
-.col{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:200px}
-.col h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:4px 6px 8px;display:flex;justify-content:space-between}
-.col h3 em{font-style:normal;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,#60A5FA);border-radius:10px;padding:8px 10px;margin-bottom:8px}
-.card .cl{font-weight:600;font-size:12px}
-.card .tx{font-size:12px;margin:3px 0;line-height:1.35}
-.card .mt{color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:6px}
+td.sel{outline:2px solid var(--accent)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:middle}
+.side{position:sticky;top:10px}
+.side .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.side .head b{font-size:14px;display:block}
+.side .head span{color:var(--muted);font-size:11px}
+.close{display:none;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:4px 10px;cursor:pointer}
+.grp{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:10px 0 6px}
+.item{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--c,#60A5FA);border-radius:8px;padding:7px 9px;margin-bottom:6px}
+.item .tx{font-size:12px;line-height:1.35}
+.item .mt{color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:6px;margin-top:4px}
 .age{font-weight:600}
-.empty{color:var(--muted);font-size:12px;padding:10px}
-.err{color:#FCA5A5;padding:12px}
+.empty{color:var(--muted);font-size:12px;padding:8px 0}
+.err{color:#FCA5A5;padding:10px}
+/* gaveta no celular */
+@media(max-width:900px){
+  .side{position:fixed;top:0;right:0;bottom:0;width:min(92vw,400px);z-index:20;background:var(--bg);border-left:1px solid var(--line);padding:12px;overflow-y:auto;transform:translateX(105%);transition:transform .2s ease;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
+  .side.open{transform:translateX(0)}
+  .close{display:inline-block}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15}
+  .scrim.open{display:block}
+  .kpi b{font-size:14px}
+}
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>Pendências Dräger · visão por cliente</h1>
-    <div class="sub">Somente leitura · protótipo · dados do Supabase (tabela pendencias)</div>
+    <h1>Pendências Dräger · por cliente</h1>
+    <div class="sub">Somente leitura · protótipo</div>
   </div>
   <div class="kpis" id="kpis"></div>
 </header>
 
-<div class="wrap">
+<div class="layout">
   <section class="panel">
-    <h2>Matriz de calor · cliente × status · cor = idade da pendência aberta</h2>
+    <h2>Cliente × status · cor = idade da pendência mais antiga</h2>
     <div class="toolbar">
       <input id="q" placeholder="Filtrar cliente…" autocomplete="off">
       <button class="chip on" data-f="todos">Todos</button>
-      <button class="chip" data-f="pend">Só com pendência</button>
+      <button class="chip" data-f="pend">Com pendência</button>
     </div>
     <div id="matrix"></div>
     <div class="legend">
-      <span><i style="background:var(--aberta)"></i>Aberta</span>
+      <span><i style="background:var(--aberta)"></i>Aberta ≤14 d</span>
+      <span><i style="background:var(--w1)"></i>15–30 d</span>
+      <span><i style="background:var(--w2)"></i>31–60 d</span>
+      <span><i style="background:var(--w3)"></i>&gt;60 d</span>
       <span><i style="background:var(--aguard)"></i>Aguardando</span>
       <span><i style="background:var(--conc)"></i>Concluída</span>
-      <span><i style="background:var(--w1)"></i>&gt; 14 dias</span>
-      <span><i style="background:var(--w2)"></i>&gt; 30 dias</span>
-      <span><i style="background:var(--w3)"></i>&gt; 60 dias</span>
     </div>
   </section>
 
-  <section class="panel">
-    <h2>Kanban · clique no cliente para filtrar</h2>
-    <div class="toolbar"><span class="sub" id="filtro-atual">Todos os clientes</span></div>
-    <div class="kanban" id="kanban"></div>
-  </section>
+  <aside class="side" id="side">
+    <div class="head">
+      <div><b id="s-nome">Selecione um cliente</b><span id="s-meta">Pendências aparecem aqui</span></div>
+      <button class="close" id="s-close">Fechar ×</button>
+    </div>
+    <div id="s-lista"></div>
+  </aside>
 </div>
+<div class="scrim" id="scrim"></div>
 
 <script>
 const SB_URL='https://ktexiyczfzbsfqxbpasi.supabase.co';
 const SB_KEY='sb_publishable_Ky82yrUKctMKpyv0S70tCw_maTAo_7v';
-const NOMES={memorial:'Memorial Petrolina',agam:'Agamenon Magalhães',otavio:'Otávio de Freitas',hapvida:'Hapvida',upe:'Fund. Univ. PE (UPE)',hma:'HM Agreste',sau520:'Sec. Saúde · C007520',sau324:'Sec. Saúde · C007324',sau_c007541:'Sec. Saúde · C007541',sec_saude_c007541:'Sec. Saúde · C007541',fgh:'FGH',nd:'Sem cliente identificado',unimed_recife:'Unimed Recife',unimed_petrolina:'Unimed Petrolina',unimed_maceio:'Unimed Maceió',imip:'IMIP',inst_fernando:'Inst. Fernando Figueira (C007668)',hewab:'HEWAB',memorial_arcoverde:'Memorial Arcoverde',centro_sf:'Centro Hosp. SF',olhos_vsf:'Olhos VSF',hope:'Hospital de Olhos (HOPE)',maceio_totalcare:'Maceió TotalCare',ifp:'IFP',comprehense:'Comprehense',ana_tavares:'Ana Danielle Tavares',hra:'HRFB (Fernando Bezerra)',fag:'F A G de Oliveira',fms_c008256:'Fundo Municipal (C008256)',fms_c012738:'Fundo Municipal (C012738)',santacasa:'Santa Casa Maceió',esperanca:'Esperança Olinda',sec_pe:'Sec. Saúde PE · C006622',dom_helder:'Dom Helder',neurocardio:'Neurocardio',santa_joana:'Sta Joana Recife',exitoss:'Exitoss (intermediário)',hur3:'HUR III',ashope:'ASHOPE'};
+const NOMES={memorial:'Memorial Petrolina',agam:'Agamenon Magalhães',otavio:'Otávio de Freitas',hapvida:'Hapvida',upe:'Fund. Univ. PE (UPE)',hma:'HM Agreste',sau520:'Sec. Saúde · C007520',sau324:'Sec. Saúde · C007324',sec_saude_c007541:'Sec. Saúde · C007541',fgh:'FGH',nd:'Sem cliente identificado',unimed_recife:'Unimed Recife',unimed_petrolina:'Unimed Petrolina',unimed_maceio:'Unimed Maceió',imip:'IMIP',inst_fernando:'Inst. Fernando Figueira',hewab:'HEWAB',memorial_arcoverde:'Memorial Arcoverde',centro_sf:'Centro Hosp. SF',olhos_vsf:'Olhos VSF',hope:'Hospital de Olhos (HOPE)',maceio_totalcare:'Maceió TotalCare',ifp:'IFP',comprehense:'Comprehense',ana_tavares:'Ana Danielle Tavares',hra:'HRFB (Fernando Bezerra)',fag:'F A G de Oliveira',fms_c008256:'Fundo Municipal (C008256)',fms_c012738:'Fundo Municipal (C012738)',santacasa:'Santa Casa Maceió',esperanca:'Esperança Olinda',sec_pe:'Sec. Saúde PE · C006622',dom_helder:'Dom Helder',neurocardio:'Neurocardio',santa_joana:'Sta Joana Recife',exitoss:'Exitoss (intermediário)',hur3:'HUR III',ashope:'ASHOPE'};
 const STAT={aberta:'Aberta',aguardando:'Aguardando',concluida:'Concluída'};
-const COR={aberta:'var(--aberta)',aguardando:'var(--aguard)',concluida:'var(--conc)'};
-let DADOS=[],FILTRO=null,BUSCA='',MODO='todos';
+let DADOS=[],SEL=null,BUSCA='',MODO='todos';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoje=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());};
@@ -105,6 +118,7 @@ function corIdade(dias){
   return 'var(--aberta)';
 }
 const nomeDe=id=>NOMES[id]||id;
+const hid=r=>r.hospital_id||'nd';
 
 async function carregar(){
   const r=await fetch(SB_URL+'/rest/v1/pendencias?select=*&order=data_registro.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
@@ -113,21 +127,19 @@ async function carregar(){
 }
 
 function renderKpis(){
-  const abertas=DADOS.filter(r=>r.status==='aberta').length;
-  const aguard=DADOS.filter(r=>r.status==='aguardando').length;
-  const conc=DADOS.filter(r=>r.status==='concluida').length;
+  const n=s=>DADOS.filter(r=>r.status===s).length;
   const antigas=DADOS.filter(r=>r.status!=='concluida'&&idade(r)>30).length;
   document.getElementById('kpis').innerHTML=
-    `<div class="kpi"><span>Abertas</span><b style="color:var(--aberta)">${abertas}</b></div>`+
-    `<div class="kpi"><span>Aguardando</span><b style="color:var(--aguard)">${aguard}</b></div>`+
-    `<div class="kpi"><span>Concluídas</span><b style="color:var(--conc)">${conc}</b></div>`+
-    `<div class="kpi"><span>Abertas há +30 d</span><b style="color:var(--w2)">${antigas}</b></div>`;
+    `<div class="kpi"><span>Abertas</span><b style="color:var(--aberta)">${n('aberta')}</b></div>`+
+    `<div class="kpi"><span>Aguard.</span><b style="color:var(--aguard)">${n('aguardando')}</b></div>`+
+    `<div class="kpi"><span>Concl.</span><b style="color:var(--conc)">${n('concluida')}</b></div>`+
+    `<div class="kpi"><span>+30 d</span><b style="color:var(--w2)">${antigas}</b></div>`;
 }
 
-function clientesComDados(){
+function agrupar(){
   const m={};
   DADOS.forEach(r=>{
-    const h=r.hospital_id||'nd';
+    const h=hid(r);
     if(!m[h]) m[h]={id:h,aberta:0,aguardando:0,concluida:0,maxIdade:0,itens:[]};
     m[h][r.status]=(m[h][r.status]||0)+1;
     if(r.status!=='concluida') m[h].maxIdade=Math.max(m[h].maxIdade,idade(r));
@@ -136,57 +148,80 @@ function clientesComDados(){
   return Object.values(m).sort((a,b)=>(b.aberta+b.aguardando)-(a.aberta+a.aguardando)||b.maxIdade-a.maxIdade);
 }
 
+function corCelula(c,st){
+  if(st==='aguardando') return 'var(--aguard)';
+  if(st==='concluida') return 'var(--conc)';
+  const abertas=c.itens.filter(r=>r.status==='aberta');
+  return corIdade(Math.max(0,...abertas.map(idade)));
+}
+
 function renderMatriz(){
-  let lista=clientesComDados();
+  let lista=agrupar();
   if(MODO==='pend') lista=lista.filter(c=>c.aberta+c.aguardando>0);
   if(BUSCA) lista=lista.filter(c=>nomeDe(c.id).toLowerCase().includes(BUSCA));
   if(!lista.length){document.getElementById('matrix').innerHTML='<div class="empty">Nenhum cliente com este filtro.</div>';return;}
+  const cel=(c,n,st)=>{
+    if(!n) return `<td class="cell zero">·</td>`;
+    return `<td class="cell" style="background:${corCelula(c,st)}" data-c="${esc(c.id)}" title="${STAT[st]}: ${n}">${n}</td>`;
+  };
   const linhas=lista.map(c=>{
-    const cel=(n,st)=>{
-      if(!n) return `<td class="cell zero">·</td>`;
-      const cor=st==='concluida'?COR.concluida:(st==='aguardando'?COR.aguardando:corIdadeCel(c,st));
-      return `<td class="cell" style="background:${cor}" data-c="${esc(c.id)}" title="${STAT[st]}: ${n}">${n}</td>`;
-    };
-    const sel=FILTRO===c.id?' style="outline:2px solid var(--accent)"':'';
-    return `<tr><td class="name" data-c="${esc(c.id)}"${sel} title="${esc(nomeDe(c.id))}">${esc(nomeDe(c.id))}</td>`+
-      cel(c.aberta,'aberta')+cel(c.aguardando,'aguardando')+cel(c.concluida,'concluida')+`</tr>`;
+    const s=SEL===c.id?' sel':'';
+    return `<tr><td class="name${s}" data-c="${esc(c.id)}" title="${esc(nomeDe(c.id))}">${esc(nomeDe(c.id))}</td>`+
+      cel(c,c.aberta,'aberta')+cel(c,c.aguardando,'aguardando')+cel(c,c.concluida,'concluida')+`</tr>`;
   }).join('');
   document.getElementById('matrix').innerHTML=
-    `<table><thead><tr><th class="l">Cliente</th><th>Aberta</th><th>Aguardando</th><th>Concluída</th></tr></thead><tbody>${linhas}</tbody></table>`;
-}
-function corIdadeCel(c,st){
-  // a cor da célula "Aberta" usa a idade da mais antiga aberta do cliente
-  const abertas=c.itens.filter(r=>r.status===st);
-  const mx=Math.max(0,...abertas.map(idade));
-  return corIdade(mx);
+    `<table><colgroup><col style="width:44%"><col style="width:18%"><col style="width:22%"><col style="width:16%"></colgroup>`+
+    `<thead><tr><th class="l">Cliente</th><th>Aberta</th><th>Aguard.</th><th>Concl.</th></tr></thead><tbody>${linhas}</tbody></table>`;
 }
 
-function renderKanban(){
-  const pool=FILTRO?DADOS.filter(r=>(r.hospital_id||'nd')===FILTRO):DADOS;
-  document.getElementById('filtro-atual').textContent=FILTRO?('Cliente: '+nomeDe(FILTRO)+' · '+pool.length+' itens — clique de novo para limpar'):'Todos os clientes';
-  const colunas=['aberta','aguardando','concluida'];
-  document.getElementById('kanban').innerHTML=colunas.map(st=>{
-    const itens=pool.filter(r=>r.status===st).sort((a,b)=>idade(b)-idade(a));
-    const cards=itens.map(r=>{
-      const d=idade(r);
-      const cor=st==='concluida'?'var(--conc)':corIdade(d);
-      return `<div class="card" style="--c:${cor}">`+
-        `<div class="cl">${esc(nomeDe(r.hospital_id||'nd'))}</div>`+
-        `<div class="tx">${esc(r.texto)}</div>`+
-        `<div class="mt"><span>${esc(r.origem||'')}</span><span class="age">${st==='concluida'?'concluída':d+' d'}</span></div>`+
-        `</div>`;
-    }).join('')||'<div class="empty">Nenhum item</div>';
-    return `<div class="col"><h3>${STAT[st]}<em>${itens.length}</em></h3>${cards}</div>`;
-  }).join('');
+function itemHtml(r){
+  const d=idade(r);
+  const cor=r.status==='concluida'?'var(--conc)':(r.status==='aguardando'?'var(--aguard)':corIdade(d));
+  return `<div class="item" style="--c:${cor}">`+
+    `<div class="tx">${esc(r.texto)}</div>`+
+    `<div class="mt"><span>${esc(r.origem||'')}</span><span class="age">${r.status==='concluida'?'concluída':d+' d'}</span></div>`+
+    `</div>`;
 }
 
-function renderTudo(){renderKpis();renderMatriz();renderKanban();}
+function renderPainel(){
+  const nome=document.getElementById('s-nome'), meta=document.getElementById('s-meta'), lista=document.getElementById('s-lista');
+  if(!SEL){
+    nome.textContent='Selecione um cliente';
+    meta.textContent='Clique em uma linha da matriz para ver as pendências';
+    const urgentes=DADOS.filter(r=>r.status!=='concluida').sort((a,b)=>idade(b)-idade(a)).slice(0,8);
+    lista.innerHTML='<div class="grp">Mais antigas em aberto</div>'+(urgentes.map(itemHtml).join('')||'<div class="empty">Nenhuma pendência aberta.</div>');
+    return;
+  }
+  const itens=DADOS.filter(r=>hid(r)===SEL);
+  nome.textContent=nomeDe(SEL);
+  const a=itens.filter(r=>r.status==='aberta').length, g=itens.filter(r=>r.status==='aguardando').length, c=itens.filter(r=>r.status==='concluida').length;
+  meta.textContent=`${a} abertas · ${g} aguardando · ${c} concluídas`;
+  const grupo=(st,titulo)=>{
+    const arr=itens.filter(r=>r.status===st).sort((x,y)=>idade(y)-idade(x));
+    return `<div class="grp">${titulo} · ${arr.length}</div>`+(arr.map(itemHtml).join('')||'<div class="empty">Nenhuma</div>');
+  };
+  lista.innerHTML=grupo('aberta','Abertas')+grupo('aguardando','Aguardando')+grupo('concluida','Concluídas');
+}
+
+function abrirPainel(){
+  document.getElementById('side').classList.add('open');
+  document.getElementById('scrim').classList.add('open');
+}
+function fecharPainel(){
+  document.getElementById('side').classList.remove('open');
+  document.getElementById('scrim').classList.remove('open');
+}
+
+function renderTudo(){renderKpis();renderMatriz();renderPainel();}
 
 document.getElementById('matrix').addEventListener('click',e=>{
   const t=e.target.closest('[data-c]');if(!t) return;
-  FILTRO=FILTRO===t.dataset.c?null:t.dataset.c;
+  SEL=SEL===t.dataset.c?null:t.dataset.c;
   renderTudo();
+  if(SEL && window.matchMedia('(max-width:900px)').matches) abrirPainel();
 });
+document.getElementById('s-close').addEventListener('click',()=>{SEL=null;renderTudo();fecharPainel();});
+document.getElementById('scrim').addEventListener('click',fecharPainel);
 document.getElementById('q').addEventListener('input',e=>{BUSCA=e.target.value.trim().toLowerCase();renderMatriz();});
 document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click',()=>{
   MODO=b.dataset.f;
