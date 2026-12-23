@@ -25,13 +25,14 @@ h1{font-size:15px;font-weight:600}
 .toolbar input{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font-size:12px}
 .chip{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 10px;font-size:11px;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-table{width:100%;border-collapse:separate;border-spacing:2px;font-size:11px;table-layout:fixed}
+table{width:auto;min-width:100%;border-collapse:separate;border-spacing:3px;font-size:11px}
+td.name{max-width:240px}
 th{color:var(--muted);font-weight:600;font-size:9px;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:3px 2px}
 th.l{text-align:left}
 td{text-align:center;padding:0}
 td.name{padding:5px 6px;background:var(--bg);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer}
 td.name:hover{outline:1px solid var(--accent)}
-td.cell{width:60px;height:60px;border-radius:8px;font-weight:700;cursor:pointer;color:#0B1220;font-size:22px;line-height:1}
+td.cell{width:60px;min-width:60px;max-width:60px;height:60px;min-height:60px;border-radius:8px;font-weight:700;cursor:pointer;color:#0B1220;font-size:22px;line-height:60px;padding:0}
 td.cell.zero{background:transparent;color:var(--line);cursor:default;font-weight:400}
 td.sel{outline:2px solid var(--accent)}
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--muted)}
@@ -58,7 +59,7 @@ td.sel{outline:2px solid var(--accent)}
   .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15}
   .scrim.open{display:block}
   .kpi b{font-size:14px}
-  td.cell{width:48px;height:48px;font-size:18px}
+  td.cell{width:48px;min-width:48px;max-width:48px;height:48px;min-height:48px;font-size:18px;line-height:48px}
 }
 </style>
 </head>
