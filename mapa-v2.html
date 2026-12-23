@@ -43,8 +43,10 @@ td.sel{outline:2px solid var(--accent)}
 .close{display:none;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:4px 10px;cursor:pointer}
 .grp{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:10px 0 6px}
 .item{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--c,#60A5FA);border-radius:8px;padding:7px 9px;margin-bottom:6px}
-.item .tx{font-size:12px;line-height:1.35}
-.item .mt{color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:6px;margin-top:4px}
+.item .tx{font-size:13px;line-height:1.45;margin-bottom:6px}
+.det{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:11px;color:var(--muted)}
+.det dt{color:var(--muted)}
+.det dd{color:var(--text);word-break:break-word}
 .age{font-weight:600}
 .empty{color:var(--muted);font-size:12px;padding:8px 0}
 .err{color:#FCA5A5;padding:10px}
@@ -174,12 +176,24 @@ function renderMatriz(){
     `<thead><tr><th class="l">Cliente</th><th>Aberta</th><th>Aguard.</th><th>Concl.</th></tr></thead><tbody>${linhas}</tbody></table>`;
 }
 
+function fmtData(iso){
+  if(!iso) return '—';
+  const [y,m,d]=iso.split('-');
+  return `${d}/${m}/${y}`;
+}
 function itemHtml(r){
   const d=idade(r);
   const cor=r.status==='concluida'?'var(--conc)':(r.status==='aguardando'?'var(--aguard)':corIdade(d));
+  const pess=(Array.isArray(r.pessoas)&&r.pessoas.length)?r.pessoas.map(p=>esc(p.nome||'')).filter(Boolean).join(', '):'';
   return `<div class="item" style="--c:${cor}">`+
     `<div class="tx">${esc(r.texto)}</div>`+
-    `<div class="mt"><span>${esc(r.origem||'')}</span><span class="age">${r.status==='concluida'?'concluída':d+' d'}</span></div>`+
+    `<dl class="det">`+
+      `<dt>Origem</dt><dd>${esc(r.origem||'—')}</dd>`+
+      `<dt>Registro</dt><dd>${fmtData(r.data_registro)}</dd>`+
+      `<dt>Prazo</dt><dd>${r.prazo?fmtData(r.prazo):'sem prazo'}</dd>`+
+      `<dt>Situação</dt><dd><b style="color:${cor}">${STAT[r.status]||r.status}</b> · ${r.status==='concluida'?'concluída':d+' dias'}</dd>`+
+      (pess?`<dt>Pessoas</dt><dd>${pess}</dd>`:'')+
+    `</dl>`+
     `</div>`;
 }
 
