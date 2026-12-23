@@ -6,14 +6,14 @@
 <title>Pendências Dräger – Visão por cliente (protótipo)</title>
 <style>
 :root{--bg:#0B1220;--card:#131D33;--line:#22314F;--text:#E2E8F0;--muted:#8F9DB5;--accent:#0F9D7A;
---aberta:#60A5FA;--aguard:#FBBF24;--conc:#34D399;--w1:#FACC15;--w2:#F97316;--w3:#DC2626}
+--aberta:#60A5FA;--aguard:#FBBF24;--conc:#34D399;--perigo:#FCA5A5}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:13px;overflow-x:hidden}
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
 h1{font-size:15px;font-weight:600}
 .sub{color:var(--muted);font-size:11px}
-.kpis{display:flex;gap:6px;flex-wrap:wrap}
+.kpis{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 10px}
 .kpi b{display:block;font-size:16px;line-height:1.1}
 .kpi span{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
@@ -21,43 +21,59 @@ h1{font-size:15px;font-weight:600}
 @media(max-width:900px){.layout{grid-template-columns:1fr}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
 .panel h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;line-height:1.3}
-.toolbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.toolbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
 .toolbar input{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font-size:12px}
 .chip{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 10px;font-size:11px;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-table{width:auto;border-collapse:separate;border-spacing:3px;font-size:11px}
-td.name{width:240px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
-th{color:var(--muted);font-weight:600;font-size:9px;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:3px 2px}
+.btn{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:4px 9px;font-size:11px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.perigo{color:var(--perigo);border-color:#7F1D1D}
+.btn:disabled{opacity:.5;cursor:default}
+table{width:auto;border-collapse:separate;border-spacing:3px;font-size:14px}
+th{color:var(--text);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:4px 2px}
 th.l{text-align:left}
 td{text-align:center;padding:0}
-td.name{padding:5px 6px;background:var(--bg);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer}
+td.name{width:260px;max-width:260px;padding:6px 8px;background:var(--bg);border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer;font-size:15px;font-weight:600}
 td.name:hover{outline:1px solid var(--accent)}
+td.name.sel{outline:2px solid var(--accent)}
 td.cell{width:60px;min-width:60px;max-width:60px;height:60px;min-height:60px;border-radius:8px;font-weight:700;cursor:pointer;color:#0B1220;font-size:22px;line-height:60px;padding:0}
 td.cell.zero{background:transparent;color:var(--line);cursor:default;font-weight:400}
-td.sel{outline:2px solid var(--accent)}
-.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--muted)}
+td.cell.ativo{outline:2px solid #fff;outline-offset:1px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:middle}
 .side{position:sticky;top:10px}
 .side .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
 .side .head b{font-size:14px;display:block}
 .side .head span{color:var(--muted);font-size:11px}
+.s-acoes{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .close{display:none;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:4px 10px;cursor:pointer}
 .grp{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:10px 0 6px}
+.filtro{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--accent);border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:12px}
 .item{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--c,#60A5FA);border-radius:8px;padding:7px 9px;margin-bottom:6px}
 .item .tx{font-size:13px;line-height:1.45;margin-bottom:6px}
 .det{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:11px;color:var(--muted)}
 .det dt{color:var(--muted)}
 .det dd{color:var(--text);word-break:break-word}
-.age{font-weight:600}
+.acoes{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
 .empty{color:var(--muted);font-size:12px;padding:8px 0}
-.err{color:#FCA5A5;padding:10px}
+.err{color:var(--perigo);padding:10px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:12px}
+.modal.open{display:flex}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;width:min(580px,100%);max-height:90vh;overflow:auto}
+.box h3{font-size:14px;margin-bottom:10px}
+.box form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);margin-bottom:8px;flex:1}
+.box input,.box select,.box textarea{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 8px;font-size:13px;font-family:inherit;width:100%}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.row2 label{min-width:200px}
+.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 /* gaveta no celular */
+.scrim{display:none}
 @media(max-width:900px){
   .side{position:fixed;top:0;right:0;bottom:0;width:min(92vw,400px);z-index:20;background:var(--bg);border-left:1px solid var(--line);padding:12px;overflow-y:auto;transform:translateX(105%);transition:transform .2s ease;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
   .side.open{transform:translateX(0)}
   .close{display:inline-block}
-  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15}
-  .scrim.open{display:block}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15}
   .kpi b{font-size:14px}
   td.cell{width:48px;min-width:48px;max-width:48px;height:48px;min-height:48px;font-size:18px;line-height:48px}
 }
@@ -67,27 +83,29 @@ td.sel{outline:2px solid var(--accent)}
 <header>
   <div>
     <h1>Pendências Dräger · por cliente</h1>
-    <div class="sub">Somente leitura · protótipo</div>
+    <div class="sub">Protótipo · edições gravam direto no Supabase</div>
   </div>
-  <div class="kpis" id="kpis"></div>
+  <div class="kpis">
+    <div class="kpis" id="kpis"></div>
+    <button class="chip" id="btn-som" data-snd="off">🔊 Sons ligados</button>
+  </div>
 </header>
 
 <div class="layout">
   <section class="panel">
-    <h2>Cliente × status · cor = idade da pendência mais antiga</h2>
+    <h2>Cliente × status · clique num número para filtrar</h2>
     <div class="toolbar">
       <input id="q" placeholder="Filtrar cliente…" autocomplete="off">
-      <button class="chip on" data-f="todos">Todos</button>
-      <button class="chip" data-f="pend">Com pendência</button>
+      <button class="chip on" data-f="todos" data-snd="selecao">Todos</button>
+      <button class="chip" data-f="pend" data-snd="selecao">Com pendência</button>
+      <button class="chip" data-a="novo-cli" data-snd="selecao">+ Cliente</button>
     </div>
     <div id="matrix"></div>
     <div class="legend">
-      <span><i style="background:var(--aberta)"></i>Aberta ≤14 d</span>
-      <span><i style="background:var(--w1)"></i>15–30 d</span>
-      <span><i style="background:var(--w2)"></i>31–60 d</span>
-      <span><i style="background:var(--w3)"></i>&gt;60 d</span>
+      <span><i style="background:var(--aberta)"></i>Aberta</span>
       <span><i style="background:var(--aguard)"></i>Aguardando</span>
       <span><i style="background:var(--conc)"></i>Concluída</span>
+      <span>Número = quantidade de pendências</span>
     </div>
   </section>
 
@@ -96,34 +114,91 @@ td.sel{outline:2px solid var(--accent)}
       <div><b id="s-nome">Selecione um cliente</b><span id="s-meta">Pendências aparecem aqui</span></div>
       <button class="close" id="s-close">Fechar ×</button>
     </div>
+    <div class="s-acoes" id="s-acoes"></div>
     <div id="s-lista"></div>
   </aside>
 </div>
 <div class="scrim" id="scrim"></div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="m-titulo"></h3>
+    <form id="m-form" autocomplete="off">
+      <div id="m-corpo"></div>
+      <div class="btns">
+        <button type="button" class="btn" id="m-cancel">Cancelar</button>
+        <button type="submit" class="btn pri" id="m-ok" data-snd="off">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <script>
 const SB_URL='https://ktexiyczfzbsfqxbpasi.supabase.co';
 const SB_KEY='sb_publishable_Ky82yrUKctMKpyv0S70tCw_maTAo_7v';
 const NOMES={memorial:'Memorial Petrolina',agam:'Agamenon Magalhães',otavio:'Otávio de Freitas',hapvida:'Hapvida',upe:'Fund. Univ. PE (UPE)',hma:'HM Agreste',sau520:'Sec. Saúde · C007520',sau324:'Sec. Saúde · C007324',sec_saude_c007541:'Sec. Saúde · C007541',fgh:'FGH',nd:'Sem cliente identificado',unimed_recife:'Unimed Recife',unimed_petrolina:'Unimed Petrolina',unimed_maceio:'Unimed Maceió',imip:'IMIP',inst_fernando:'Inst. Fernando Figueira',hewab:'HEWAB',memorial_arcoverde:'Memorial Arcoverde',centro_sf:'Centro Hosp. SF',olhos_vsf:'Olhos VSF',hope:'Hospital de Olhos (HOPE)',maceio_totalcare:'Maceió TotalCare',ifp:'IFP',comprehense:'Comprehense',ana_tavares:'Ana Danielle Tavares',hra:'HRFB (Fernando Bezerra)',fag:'F A G de Oliveira',fms_c008256:'Fundo Municipal (C008256)',fms_c012738:'Fundo Municipal (C012738)',santacasa:'Santa Casa Maceió',esperanca:'Esperança Olinda',sec_pe:'Sec. Saúde PE · C006622',dom_helder:'Dom Helder',neurocardio:'Neurocardio',santa_joana:'Sta Joana Recife',exitoss:'Exitoss (intermediário)',hur3:'HUR III',ashope:'ASHOPE'};
 const STAT={aberta:'Aberta',aguardando:'Aguardando',concluida:'Concluída'};
-let DADOS=[],SEL=null,BUSCA='',MODO='todos';
+
+const lerLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(_){return d;}};
+const salvarLS=()=>{try{localStorage.setItem('mapa_clientes',JSON.stringify(CUSTOM));localStorage.setItem('mapa_renomes',JSON.stringify(RENOMES));}catch(_){}};
+let CUSTOM=lerLS('mapa_clientes',[]);
+let RENOMES=lerLS('mapa_renomes',{});
+let DADOS=[],SEL=null,BUSCA='',MODO='todos',FILTRO_ST=null;
+let MUDO=localStorage.getItem('mapa_mudo')==='1';
+
+let AC=null;
+function som(tipo){
+  if(MUDO) return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    const t=AC.currentTime;
+    const tons={
+      clique:[[660,0,0.05,'square',0.04]],
+      selecao:[[880,0,0.035,'sine',0.05]],
+      adicionar:[[523,0,0.09,'sine',0.12],[784,0.08,0.12,'sine',0.12]],
+      editar:[[587,0,0.07,'triangle',0.1],[740,0.06,0.09,'triangle',0.1]],
+      excluir:[[330,0,0.12,'sawtooth',0.07],[196,0.1,0.18,'sawtooth',0.07]],
+      erro:[[180,0,0.2,'square',0.05]]
+    };
+    (tons[tipo]||tons.clique).forEach(([f,atraso,dur,onda,vol])=>{
+      const o=AC.createOscillator(), g=AC.createGain();
+      o.type=onda;
+      o.frequency.setValueAtTime(f,t+atraso);
+      g.gain.setValueAtTime(vol,t+atraso);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+atraso+dur);
+      o.connect(g).connect(AC.destination);
+      o.start(t+atraso);
+      o.stop(t+atraso+dur+0.02);
+    });
+  }catch(_){}
+}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoje=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());};
+const isoHoje=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;};
 function idade(r){
   if(!r.data_registro) return 0;
   const [y,m,d]=r.data_registro.split('-').map(Number);
   return Math.max(0,Math.floor((hoje()-new Date(y,m-1,d))/864e5));
 }
-function corIdade(dias){
-  if(dias>60) return 'var(--w3)';
-  if(dias>30) return 'var(--w2)';
-  if(dias>14) return 'var(--w1)';
-  return 'var(--aberta)';
-}
-const nomeDe=id=>NOMES[id]||id;
+const nomeDe=id=>RENOMES[id]||CUSTOM.find(c=>c.id===id)?.nome||NOMES[id]||id;
 const hid=r=>r.hospital_id||'nd';
+function todosClientes(){
+  const ids=new Set([...Object.keys(NOMES),...CUSTOM.map(c=>c.id),...DADOS.map(hid)]);
+  return [...ids].map(id=>({id,nome:nomeDe(id)})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+}
 
+async function sb(metodo,caminho,corpo){
+  const r=await fetch(`${SB_URL}/rest/v1/${caminho}`,{
+    method:metodo,
+    headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=representation'},
+    body:corpo?JSON.stringify(corpo):undefined
+  });
+  const txt=await r.text();
+  if(!r.ok) throw new Error(`Supabase HTTP ${r.status}: ${txt.slice(0,200)}`);
+  return txt?JSON.parse(txt):[];
+}
 async function carregar(){
   const r=await fetch(SB_URL+'/rest/v1/pendencias?select=*&order=data_registro.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
   if(!r.ok) throw new Error('HTTP '+r.status);
@@ -137,7 +212,7 @@ function renderKpis(){
     `<div class="kpi"><span>Abertas</span><b style="color:var(--aberta)">${n('aberta')}</b></div>`+
     `<div class="kpi"><span>Aguard.</span><b style="color:var(--aguard)">${n('aguardando')}</b></div>`+
     `<div class="kpi"><span>Concl.</span><b style="color:var(--conc)">${n('concluida')}</b></div>`+
-    `<div class="kpi"><span>+30 d</span><b style="color:var(--w2)">${antigas}</b></div>`;
+    `<div class="kpi"><span>Sem e-mail +30 d</span><b style="color:var(--w2,#F97316)">${antigas}</b></div>`;
 }
 
 function agrupar(){
@@ -149,14 +224,14 @@ function agrupar(){
     if(r.status!=='concluida') m[h].maxIdade=Math.max(m[h].maxIdade,idade(r));
     m[h].itens.push(r);
   });
-  return Object.values(m).sort((a,b)=>(b.aberta+b.aguardando)-(a.aberta+a.aguardando)||b.maxIdade-a.maxIdade);
+  CUSTOM.forEach(c=>{ if(!m[c.id]) m[c.id]={id:c.id,aberta:0,aguardando:0,concluida:0,maxIdade:0,itens:[]}; });
+  return Object.values(m).sort((a,b)=>(b.aberta+b.aguardando)-(a.aberta+a.aguardando)||b.maxIdade-a.maxIdade||nomeDe(a.id).localeCompare(nomeDe(b.id),'pt-BR'));
 }
 
-function corCelula(c,st){
+function corStatus(st){
+  if(st==='aberta') return 'var(--aberta)';
   if(st==='aguardando') return 'var(--aguard)';
-  if(st==='concluida') return 'var(--conc)';
-  const abertas=c.itens.filter(r=>r.status==='aberta');
-  return corIdade(Math.max(0,...abertas.map(idade)));
+  return 'var(--conc)';
 }
 
 function renderMatriz(){
@@ -166,7 +241,8 @@ function renderMatriz(){
   if(!lista.length){document.getElementById('matrix').innerHTML='<div class="empty">Nenhum cliente com este filtro.</div>';return;}
   const cel=(c,n,st)=>{
     if(!n) return `<td class="cell zero">·</td>`;
-    return `<td class="cell" style="background:${corCelula(c,st)}" data-c="${esc(c.id)}" title="${STAT[st]}: ${n}">${n}</td>`;
+    const at=SEL===c.id&&FILTRO_ST===st?' ativo':'';
+    return `<td class="cell${at}" style="background:${corStatus(st)}" data-c="${esc(c.id)}" data-st="${st}" title="${STAT[st]}: ${n} · clique para filtrar">${n}</td>`;
   };
   const linhas=lista.map(c=>{
     const s=SEL===c.id?' sel':'';
@@ -185,29 +261,40 @@ function fmtData(iso){
 }
 function itemHtml(r){
   const d=idade(r);
-  const cor=r.status==='concluida'?'var(--conc)':(r.status==='aguardando'?'var(--aguard)':corIdade(d));
+  const cor=corStatus(r.status);
   const pess=(Array.isArray(r.pessoas)&&r.pessoas.length)?r.pessoas.map(p=>esc(p.nome||'')).filter(Boolean).join(', '):'';
   return `<div class="item" style="--c:${cor}">`+
     `<div class="tx">${esc(r.texto)}</div>`+
     `<dl class="det">`+
       `<dt>Origem</dt><dd>${esc(r.origem||'—')}</dd>`+
-      `<dt>Registro</dt><dd>${fmtData(r.data_registro)}</dd>`+
       `<dt>Prazo</dt><dd>${r.prazo?fmtData(r.prazo):'sem prazo'}</dd>`+
-      `<dt>Situação</dt><dd><b style="color:${cor}">${STAT[r.status]||r.status}</b> · ${r.status==='concluida'?'concluída':d+' dias'}</dd>`+
+      `<dt>Situação</dt><dd><b style="color:${cor}">${STAT[r.status]||esc(r.status)}</b></dd>`+
+      `<dt>Último e-mail</dt><dd>${fmtData(r.data_registro)} (há ${d} dias)</dd>`+
       (pess?`<dt>Pessoas</dt><dd>${pess}</dd>`:'')+
     `</dl>`+
+    `<div class="acoes">`+
+      `<button class="btn" data-a="editar-pend" data-id="${esc(r.id)}" data-snd="selecao">Editar</button>`+
+      `<button class="btn perigo" data-a="excluir-pend" data-id="${esc(r.id)}" data-snd="off">Excluir</button>`+
+    `</div>`+
     `</div>`;
 }
 
 function renderPainel(){
-  const nome=document.getElementById('s-nome'), meta=document.getElementById('s-meta'), lista=document.getElementById('s-lista');
+  const nome=document.getElementById('s-nome'), meta=document.getElementById('s-meta'),
+        lista=document.getElementById('s-lista'), acoes=document.getElementById('s-acoes');
   if(!SEL){
     nome.textContent='Selecione um cliente';
-    meta.textContent='Clique em uma linha da matriz para ver as pendências';
+    meta.textContent='Clique numa linha da matriz para ver as pendências';
+    acoes.innerHTML=`<button class="btn pri" data-a="nova-pend" data-snd="selecao">+ Pendência</button>`;
     const urgentes=DADOS.filter(r=>r.status!=='concluida').sort((a,b)=>idade(b)-idade(a)).slice(0,8);
     lista.innerHTML='<div class="grp">Mais antigas em aberto</div>'+(urgentes.map(itemHtml).join('')||'<div class="empty">Nenhuma pendência aberta.</div>');
     return;
   }
+  const deletavel=CUSTOM.some(c=>c.id===SEL)&&!DADOS.some(r=>hid(r)===SEL);
+  acoes.innerHTML=
+    `<button class="btn pri" data-a="nova-pend" data-snd="selecao">+ Pendência</button>`+
+    `<button class="btn" data-a="renomear-cli" data-snd="selecao">Renomear</button>`+
+    (deletavel?`<button class="btn perigo" data-a="excluir-cli" data-snd="off">Excluir cliente</button>`:'');
   const itens=DADOS.filter(r=>hid(r)===SEL);
   nome.textContent=nomeDe(SEL);
   const a=itens.filter(r=>r.status==='aberta').length, g=itens.filter(r=>r.status==='aguardando').length, c=itens.filter(r=>r.status==='concluida').length;
@@ -216,7 +303,9 @@ function renderPainel(){
     const arr=itens.filter(r=>r.status===st).sort((x,y)=>idade(y)-idade(x));
     return `<div class="grp">${titulo} · ${arr.length}</div>`+(arr.map(itemHtml).join('')||'<div class="empty">Nenhuma</div>');
   };
-  lista.innerHTML=grupo('aberta','Abertas')+grupo('aguardando','Aguardando')+grupo('concluida','Concluídas');
+  const filtro=FILTRO_ST?`<div class="filtro"><span>Filtrando: <b>${STAT[FILTRO_ST]}</b></span><button class="btn" data-a="limpar-filtro">Limpar ×</button></div>`:'';
+  const grupos=[['aberta','Abertas'],['aguardando','Aguardando'],['concluida','Concluídas']].filter(([st])=>!FILTRO_ST||st===FILTRO_ST);
+  lista.innerHTML=filtro+grupos.map(([st,t])=>grupo(st,t)).join('');
 }
 
 function abrirPainel(){
@@ -230,13 +319,148 @@ function fecharPainel(){
 
 function renderTudo(){renderKpis();renderMatriz();renderPainel();}
 
-document.getElementById('matrix').addEventListener('click',e=>{
-  const t=e.target.closest('[data-c]');if(!t) return;
-  SEL=SEL===t.dataset.c?null:t.dataset.c;
+/* ---------- modal genérico ---------- */
+function abrirModal(titulo,corpo,aoSalvar){
+  document.getElementById('m-titulo').textContent=titulo;
+  document.getElementById('m-corpo').innerHTML=corpo;
+  const f=document.getElementById('m-form');
+  f.onsubmit=async ev=>{
+    ev.preventDefault();
+    const ok=document.getElementById('m-ok');
+    ok.disabled=true;
+    try{ await aoSalvar(new FormData(f)); fecharModal(); }
+    catch(err){ som('erro'); alert(err.message||String(err)); }
+    finally{ ok.disabled=false; }
+  };
+  document.getElementById('modal').classList.add('open');
+  const primeiro=f.querySelector('input,select,textarea');
+  if(primeiro) primeiro.focus();
+}
+function fecharModal(){document.getElementById('modal').classList.remove('open');}
+
+/* ---------- pendências ---------- */
+function formPend(p){
+  const clientes=todosClientes();
+  const atual=p.hospital_id||SEL||(clientes[0]?clientes[0].id:'nd');
+  const opts=clientes.map(c=>`<option value="${esc(c.id)}" ${c.id===atual?'selected':''}>${esc(c.nome)}</option>`).join('');
+  const sts=Object.keys(STAT).map(k=>`<option value="${k}" ${(p.status||'aberta')===k?'selected':''}>${STAT[k]}</option>`).join('');
+  const pess=Array.isArray(p.pessoas)?p.pessoas.map(x=>x.nome).filter(Boolean).join(', '):'';
+  return `<label>Texto da pendência<textarea name="texto" required rows="3">${esc(p.texto||'')}</textarea></label>`+
+    `<div class="row2"><label>Cliente<select name="cliente">${opts}</select></label>`+
+    `<label>Situação<select name="status">${sts}</select></label></div>`+
+    `<div class="row2"><label>Origem<input name="origem" value="${esc(p.origem||'')}"></label>`+
+    `<label>Pessoas<input name="pessoas" value="${esc(pess)}" placeholder="separe por vírgula"></label></div>`+
+    `<div class="row2"><label>Prazo<input type="date" name="prazo" value="${esc(p.prazo||'')}"></label>`+
+    `<label>Último e-mail<input type="date" name="data" value="${esc(p.data_registro||isoHoje())}"></label></div>`;
+}
+function abrirFormPend(orig){
+  abrirModal(orig?'Editar pendência':'Nova pendência',formPend(orig||{hospital_id:SEL}),fd=>salvarPend(fd,orig));
+}
+async function salvarPend(fd,orig){
+  const texto=(fd.get('texto')||'').toString().trim();
+  if(!texto) throw new Error('Informe o texto da pendência.');
+  const status=fd.get('status');
+  if(!STAT[status]) throw new Error('Situação inválida.');
+  const corpo={
+    hospital_id:(fd.get('cliente')||'nd').toString(),
+    texto,
+    status,
+    origem:(fd.get('origem')||'').toString().trim()||null,
+    prazo:(fd.get('prazo')||'').toString()||null,
+    data_registro:(fd.get('data')||'').toString()||isoHoje(),
+    pessoas:(fd.get('pessoas')||'').toString().split(',').map(s=>s.trim()).filter(Boolean).map(nome=>({nome}))
+  };
+  if(orig){
+    const [row]=await sb('PATCH',`pendencias?id=eq.${encodeURIComponent(orig.id)}`,corpo);
+    const i=DADOS.findIndex(x=>String(x.id)===String(orig.id));
+    if(i>=0) DADOS[i]=row||{...orig,...corpo};
+    som('editar');
+  }else{
+    const id='manual-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const [row]=await sb('POST','pendencias',{id,...corpo});
+    DADOS.unshift(row||{id,...corpo});
+    som('adicionar');
+  }
+  SEL=corpo.hospital_id;
   renderTudo();
-  if(SEL && window.matchMedia('(max-width:900px)').matches) abrirPainel();
+}
+async function excluirPend(id){
+  const r=DADOS.find(x=>String(x.id)===String(id));
+  if(!r) return;
+  if(!confirm(`Excluir esta pendência?\n\n"${(r.texto||'').slice(0,160)}"`)) return;
+  try{
+    await sb('DELETE',`pendencias?id=eq.${encodeURIComponent(id)}`);
+    DADOS=DADOS.filter(x=>String(x.id)!==String(id));
+    som('excluir');
+    renderTudo();
+  }catch(err){
+    som('erro');
+    alert('Não consegui excluir: '+err.message);
+  }
+}
+
+/* ---------- clientes ---------- */
+function slug(s){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'cli';
+}
+function abrirFormCli(id){
+  abrirModal(id?'Renomear cliente':'Novo cliente',
+    `<label>Nome do cliente<input name="nome" required maxlength="80" value="${esc(id?nomeDe(id):'')}"></label>`+
+    (id?'':`<div class="sub">Clientes criados aqui ficam salvos neste navegador até existir uma tabela de clientes no Supabase.</div>`),
+    fd=>salvarCli(fd,id));
+}
+function salvarCli(fd,id){
+  const nome=(fd.get('nome')||'').toString().trim();
+  if(!nome) throw new Error('Informe o nome do cliente.');
+  if(todosClientes().some(c=>c.id!==id&&c.nome.toLowerCase()===nome.toLowerCase())) throw new Error('Já existe um cliente com esse nome.');
+  if(id){
+    if(CUSTOM.some(c=>c.id===id)) CUSTOM=CUSTOM.map(c=>c.id===id?{...c,nome}:c);
+    else RENOMES[id]=nome;
+    som('editar');
+  }else{
+    const nid='cli_'+slug(nome)+'_'+Date.now().toString(36).slice(-4);
+    CUSTOM.push({id:nid,nome});
+    SEL=nid;
+    som('adicionar');
+  }
+  salvarLS();
+  renderTudo();
+}
+function excluirCli(id){
+  if(!id) return;
+  if(!CUSTOM.some(c=>c.id===id)){ som('erro'); return alert('Clientes originais não podem ser excluídos por aqui.'); }
+  if(DADOS.some(r=>hid(r)===id)){ som('erro'); return alert('Este cliente ainda tem pendências. Mova ou exclua as pendências antes.'); }
+  if(!confirm(`Excluir o cliente "${nomeDe(id)}"?`)) return;
+  CUSTOM=CUSTOM.filter(c=>c.id!==id);
+  SEL=null;
+  FILTRO_ST=null;
+  salvarLS();
+  som('excluir');
+  renderTudo();
+  fecharPainel();
+}
+
+/* ---------- eventos ---------- */
+document.getElementById('matrix').addEventListener('click',e=>{
+  const cel=e.target.closest('td.cell[data-st]');
+  if(cel){
+    const c=cel.dataset.c, st=cel.dataset.st;
+    if(SEL===c&&FILTRO_ST===st) FILTRO_ST=null;
+    else { SEL=c; FILTRO_ST=st; }
+    som('selecao');
+    renderTudo();
+    if(SEL&&window.matchMedia('(max-width:900px)').matches) abrirPainel();
+    return;
+  }
+  const nm=e.target.closest('td.name[data-c]');
+  if(!nm) return;
+  SEL=SEL===nm.dataset.c?null:nm.dataset.c;
+  FILTRO_ST=null;
+  som('selecao');
+  renderTudo();
+  if(SEL&&window.matchMedia('(max-width:900px)').matches) abrirPainel();
 });
-document.getElementById('s-close').addEventListener('click',()=>{SEL=null;renderTudo();fecharPainel();});
+document.getElementById('s-close').addEventListener('click',()=>{SEL=null;FILTRO_ST=null;renderTudo();fecharPainel();});
 document.getElementById('scrim').addEventListener('click',fecharPainel);
 document.getElementById('q').addEventListener('input',e=>{BUSCA=e.target.value.trim().toLowerCase();renderMatriz();});
 document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click',()=>{
@@ -244,7 +468,47 @@ document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click'
   document.querySelectorAll('.chip[data-f]').forEach(x=>x.classList.toggle('on',x===b));
   renderMatriz();
 }));
+document.getElementById('m-cancel').addEventListener('click',fecharModal);
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal') fecharModal();});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if(document.getElementById('modal').classList.contains('open')) fecharModal();
+  else fecharPainel();
+});
 
+function atualizarBtnSom(){
+  document.getElementById('btn-som').textContent=MUDO?'🔇 Sons desligados':'🔊 Sons ligados';
+}
+document.getElementById('btn-som').addEventListener('click',()=>{
+  MUDO=!MUDO;
+  try{localStorage.setItem('mapa_mudo',MUDO?'1':'0');}catch(_){}
+  atualizarBtnSom();
+  if(!MUDO) som('selecao');
+});
+
+// som em todo botão (data-snd="off" silencia; sem atributo toca o clique padrão)
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  const s=b.dataset.snd;
+  if(s!=='off') som(s||'clique');
+});
+
+// ações
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');
+  if(!b) return;
+  const a=b.dataset.a, id=b.dataset.id;
+  if(a==='nova-pend') return abrirFormPend(null);
+  if(a==='editar-pend') return abrirFormPend(DADOS.find(r=>String(r.id)===String(id))||null);
+  if(a==='excluir-pend') return excluirPend(id);
+  if(a==='novo-cli') return abrirFormCli(null);
+  if(a==='renomear-cli'){ if(SEL) abrirFormCli(SEL); return; }
+  if(a==='excluir-cli') return excluirCli(SEL);
+  if(a==='limpar-filtro'){ FILTRO_ST=null; renderTudo(); }
+});
+
+atualizarBtnSom();
 carregar().then(d=>{DADOS=d;renderTudo();}).catch(err=>{
   document.getElementById('matrix').innerHTML='<div class="err">Não consegui ler o Supabase: '+esc(err.message)+'</div>';
 });
