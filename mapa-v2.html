@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pendências Dräger – Visão por cliente (protótipo)</title>
+<style>
+:root{--bg:#0B1220;--card:#131D33;--line:#22314F;--text:#E2E8F0;--muted:#8F9DB5;--accent:#0F9D7A;
+--aberta:#60A5FA;--aguard:#FBBF24;--conc:#34D399;--w1:#FACC15;--w2:#F97316;--w3:#DC2626;--ok:#1E3A5F}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;font-weight:600}
+.sub{color:var(--muted);font-size:12px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:110px}
+.kpi b{display:block;font-size:20px}
+.kpi span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.wrap{display:grid;grid-template-columns:minmax(420px,1.05fr) 1fr;gap:16px;padding:16px 18px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px}
+.toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:160px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 10px;font-size:13px}
+.chip{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+table{width:100%;border-collapse:separate;border-spacing:3px;font-size:12px}
+th{color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:4px}
+th.l,td.l{text-align:left}
+td{text-align:center;padding:0}
+td.name{padding:6px 8px;background:var(--bg);border-radius:8px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+td.name:hover{outline:1px solid var(--accent)}
+td.cell{height:34px;min-width:52px;border-radius:8px;font-weight:600;cursor:pointer;color:#0B1220}
+td.cell.zero{background:transparent;color:var(--line);cursor:default;font-weight:400}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.kanban{grid-template-columns:1fr}}
+.col{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:200px}
+.col h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:4px 6px 8px;display:flex;justify-content:space-between}
+.col h3 em{font-style:normal;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,#60A5FA);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.card .cl{font-weight:600;font-size:12px}
+.card .tx{font-size:12px;margin:3px 0;line-height:1.35}
+.card .mt{color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:6px}
+.age{font-weight:600}
+.empty{color:var(--muted);font-size:12px;padding:10px}
+.err{color:#FCA5A5;padding:12px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Pendências Dräger · visão por cliente</h1>
+    <div class="sub">Somente leitura · protótipo · dados do Supabase (tabela pendencias)</div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <h2>Matriz de calor · cliente × status · cor = idade da pendência aberta</h2>
+    <div class="toolbar">
+      <input id="q" placeholder="Filtrar cliente…" autocomplete="off">
+      <button class="chip on" data-f="todos">Todos</button>
+      <button class="chip" data-f="pend">Só com pendência</button>
+    </div>
+    <div id="matrix"></div>
+    <div class="legend">
+      <span><i style="background:var(--aberta)"></i>Aberta</span>
+      <span><i style="background:var(--aguard)"></i>Aguardando</span>
+      <span><i style="background:var(--conc)"></i>Concluída</span>
+      <span><i style="background:var(--w1)"></i>&gt; 14 dias</span>
+      <span><i style="background:var(--w2)"></i>&gt; 30 dias</span>
+      <span><i style="background:var(--w3)"></i>&gt; 60 dias</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Kanban · clique no cliente para filtrar</h2>
+    <div class="toolbar"><span class="sub" id="filtro-atual">Todos os clientes</span></div>
+    <div class="kanban" id="kanban"></div>
+  </section>
+</div>
+
+<script>
+const SB_URL='https://ktexiyczfzbsfqxbpasi.supabase.co';
+const SB_KEY='sb_publishable_Ky82yrUKctMKpyv0S70tCw_maTAo_7v';
+const NOMES={memorial:'Memorial Petrolina',agam:'Agamenon Magalhães',otavio:'Otávio de Freitas',hapvida:'Hapvida',upe:'Fund. Univ. PE (UPE)',hma:'HM Agreste',sau520:'Sec. Saúde · C007520',sau324:'Sec. Saúde · C007324',sau_c007541:'Sec. Saúde · C007541',sec_saude_c007541:'Sec. Saúde · C007541',fgh:'FGH',nd:'Sem cliente identificado',unimed_recife:'Unimed Recife',unimed_petrolina:'Unimed Petrolina',unimed_maceio:'Unimed Maceió',imip:'IMIP',inst_fernando:'Inst. Fernando Figueira (C007668)',hewab:'HEWAB',memorial_arcoverde:'Memorial Arcoverde',centro_sf:'Centro Hosp. SF',olhos_vsf:'Olhos VSF',hope:'Hospital de Olhos (HOPE)',maceio_totalcare:'Maceió TotalCare',ifp:'IFP',comprehense:'Comprehense',ana_tavares:'Ana Danielle Tavares',hra:'HRFB (Fernando Bezerra)',fag:'F A G de Oliveira',fms_c008256:'Fundo Municipal (C008256)',fms_c012738:'Fundo Municipal (C012738)',santacasa:'Santa Casa Maceió',esperanca:'Esperança Olinda',sec_pe:'Sec. Saúde PE · C006622',dom_helder:'Dom Helder',neurocardio:'Neurocardio',santa_joana:'Sta Joana Recife',exitoss:'Exitoss (intermediário)',hur3:'HUR III',ashope:'ASHOPE'};
+const STAT={aberta:'Aberta',aguardando:'Aguardando',concluida:'Concluída'};
+const COR={aberta:'var(--aberta)',aguardando:'var(--aguard)',concluida:'var(--conc)'};
+let DADOS=[],FILTRO=null,BUSCA='',MODO='todos';
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());};
+function idade(r){
+  if(!r.data_registro) return 0;
+  const [y,m,d]=r.data_registro.split('-').map(Number);
+  return Math.max(0,Math.floor((hoje()-new Date(y,m-1,d))/864e5));
+}
+function corIdade(dias){
+  if(dias>60) return 'var(--w3)';
+  if(dias>30) return 'var(--w2)';
+  if(dias>14) return 'var(--w1)';
+  return 'var(--aberta)';
+}
+const nomeDe=id=>NOMES[id]||id;
+
+async function carregar(){
+  const r=await fetch(SB_URL+'/rest/v1/pendencias?select=*&order=data_registro.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+
+function renderKpis(){
+  const abertas=DADOS.filter(r=>r.status==='aberta').length;
+  const aguard=DADOS.filter(r=>r.status==='aguardando').length;
+  const conc=DADOS.filter(r=>r.status==='concluida').length;
+  const antigas=DADOS.filter(r=>r.status!=='concluida'&&idade(r)>30).length;
+  document.getElementById('kpis').innerHTML=
+    `<div class="kpi"><span>Abertas</span><b style="color:var(--aberta)">${abertas}</b></div>`+
+    `<div class="kpi"><span>Aguardando</span><b style="color:var(--aguard)">${aguard}</b></div>`+
+    `<div class="kpi"><span>Concluídas</span><b style="color:var(--conc)">${conc}</b></div>`+
+    `<div class="kpi"><span>Abertas há +30 d</span><b style="color:var(--w2)">${antigas}</b></div>`;
+}
+
+function clientesComDados(){
+  const m={};
+  DADOS.forEach(r=>{
+    const h=r.hospital_id||'nd';
+    if(!m[h]) m[h]={id:h,aberta:0,aguardando:0,concluida:0,maxIdade:0,itens:[]};
+    m[h][r.status]=(m[h][r.status]||0)+1;
+    if(r.status!=='concluida') m[h].maxIdade=Math.max(m[h].maxIdade,idade(r));
+    m[h].itens.push(r);
+  });
+  return Object.values(m).sort((a,b)=>(b.aberta+b.aguardando)-(a.aberta+a.aguardando)||b.maxIdade-a.maxIdade);
+}
+
+function renderMatriz(){
+  let lista=clientesComDados();
+  if(MODO==='pend') lista=lista.filter(c=>c.aberta+c.aguardando>0);
+  if(BUSCA) lista=lista.filter(c=>nomeDe(c.id).toLowerCase().includes(BUSCA));
+  if(!lista.length){document.getElementById('matrix').innerHTML='<div class="empty">Nenhum cliente com este filtro.</div>';return;}
+  const linhas=lista.map(c=>{
+    const cel=(n,st)=>{
+      if(!n) return `<td class="cell zero">·</td>`;
+      const cor=st==='concluida'?COR.concluida:(st==='aguardando'?COR.aguardando:corIdadeCel(c,st));
+      return `<td class="cell" style="background:${cor}" data-c="${esc(c.id)}" title="${STAT[st]}: ${n}">${n}</td>`;
+    };
+    const sel=FILTRO===c.id?' style="outline:2px solid var(--accent)"':'';
+    return `<tr><td class="name" data-c="${esc(c.id)}"${sel} title="${esc(nomeDe(c.id))}">${esc(nomeDe(c.id))}</td>`+
+      cel(c.aberta,'aberta')+cel(c.aguardando,'aguardando')+cel(c.concluida,'concluida')+`</tr>`;
+  }).join('');
+  document.getElementById('matrix').innerHTML=
+    `<table><thead><tr><th class="l">Cliente</th><th>Aberta</th><th>Aguardando</th><th>Concluída</th></tr></thead><tbody>${linhas}</tbody></table>`;
+}
+function corIdadeCel(c,st){
+  // a cor da célula "Aberta" usa a idade da mais antiga aberta do cliente
+  const abertas=c.itens.filter(r=>r.status===st);
+  const mx=Math.max(0,...abertas.map(idade));
+  return corIdade(mx);
+}
+
+function renderKanban(){
+  const pool=FILTRO?DADOS.filter(r=>(r.hospital_id||'nd')===FILTRO):DADOS;
+  document.getElementById('filtro-atual').textContent=FILTRO?('Cliente: '+nomeDe(FILTRO)+' · '+pool.length+' itens — clique de novo para limpar'):'Todos os clientes';
+  const colunas=['aberta','aguardando','concluida'];
+  document.getElementById('kanban').innerHTML=colunas.map(st=>{
+    const itens=pool.filter(r=>r.status===st).sort((a,b)=>idade(b)-idade(a));
+    const cards=itens.map(r=>{
+      const d=idade(r);
+      const cor=st==='concluida'?'var(--conc)':corIdade(d);
+      return `<div class="card" style="--c:${cor}">`+
+        `<div class="cl">${esc(nomeDe(r.hospital_id||'nd'))}</div>`+
+        `<div class="tx">${esc(r.texto)}</div>`+
+        `<div class="mt"><span>${esc(r.origem||'')}</span><span class="age">${st==='concluida'?'concluída':d+' d'}</span></div>`+
+        `</div>`;
+    }).join('')||'<div class="empty">Nenhum item</div>';
+    return `<div class="col"><h3>${STAT[st]}<em>${itens.length}</em></h3>${cards}</div>`;
+  }).join('');
+}
+
+function renderTudo(){renderKpis();renderMatriz();renderKanban();}
+
+document.getElementById('matrix').addEventListener('click',e=>{
+  const t=e.target.closest('[data-c]');if(!t) return;
+  FILTRO=FILTRO===t.dataset.c?null:t.dataset.c;
+  renderTudo();
+});
+document.getElementById('q').addEventListener('input',e=>{BUSCA=e.target.value.trim().toLowerCase();renderMatriz();});
+document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click',()=>{
+  MODO=b.dataset.f;
+  document.querySelectorAll('.chip[data-f]').forEach(x=>x.classList.toggle('on',x===b));
+  renderMatriz();
+}));
+
+carregar().then(d=>{DADOS=d;renderTudo();}).catch(err=>{
+  document.getElementById('matrix').innerHTML='<div class="err">Não consegui ler o Supabase: '+esc(err.message)+'</div>';
+});
+</script>
+</body>
+</html>
