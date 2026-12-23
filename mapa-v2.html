@@ -43,6 +43,13 @@ td.cell.ativo{outline:2px solid #fff;outline-offset:1px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:middle}
 .side{position:sticky;top:10px}
+#matrix{max-height:calc(100vh - 210px);overflow-y:auto;padding-right:4px}
+#matrix thead th{position:sticky;top:0;background:var(--card);z-index:1}
+#s-lista{max-height:calc(100vh - 170px);overflow-y:auto;padding-right:6px}
+#matrix::-webkit-scrollbar,#s-lista::-webkit-scrollbar{width:10px}
+#matrix::-webkit-scrollbar-thumb,#s-lista::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+#matrix::-webkit-scrollbar-track,#s-lista::-webkit-scrollbar-track{background:transparent}
+#matrix,#s-lista{scrollbar-color:var(--line) transparent;scrollbar-width:thin}
 .side .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
 .side .head b{font-size:14px;display:block}
 .side .head span{color:var(--muted);font-size:11px}
@@ -78,6 +85,8 @@ td.cell.ativo{outline:2px solid #fff;outline-offset:1px}
   .kpi b{font-size:14px}
   td.cell{width:48px;min-width:48px;max-width:48px;height:48px;min-height:48px;font-size:18px;line-height:48px}
   td.name{font-size:15px;max-width:150px}
+  #matrix{max-height:none}
+  #s-lista{max-height:none}
   th{font-size:11px}
   .det{grid-template-columns:1fr 1fr}
 }
