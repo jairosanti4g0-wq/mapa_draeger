@@ -6,7 +6,7 @@
 <title>Pendências Dräger – Visão por cliente (protótipo)</title>
 <style>
 :root{--bg:#0B1220;--card:#131D33;--line:#22314F;--text:#E2E8F0;--muted:#8F9DB5;--accent:#0F9D7A;
---aberta:#60A5FA;--aguard:#FBBF24;--conc:#34D399;--perigo:#FCA5A5}
+--aberta:#60A5FA;--aguard:#FBBF24;--conc:#34D399;--perigo:#FCA5A5;--vermelho:#F87171}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:13px;overflow-x:hidden}
@@ -40,6 +40,7 @@ td.name.sel{outline:2px solid var(--accent)}
 td.cell{width:76px;min-width:76px;max-width:76px;height:76px;min-height:76px;border-radius:8px;font-weight:700;cursor:pointer;color:#0B1220;font-size:28px;line-height:76px;padding:0}
 td.cell.zero{background:transparent;color:var(--line);cursor:default;font-weight:400}
 td.cell.ativo{outline:2px solid #fff;outline-offset:1px}
+td.cell.atrasada{box-shadow:inset 0 0 0 3px var(--vermelho)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:middle}
 .side{position:sticky;top:10px}
@@ -118,6 +119,7 @@ td.cell.ativo{outline:2px solid #fff;outline-offset:1px}
       <span><i style="background:var(--aberta)"></i>Aberta</span>
       <span><i style="background:var(--aguard)"></i>Aguardando</span>
       <span><i style="background:var(--conc)"></i>Concluída</span>
+      <span><i style="background:var(--vermelho)"></i>Aberta há mais de 30 dias (vermelho)</span>
       <span>Número = quantidade de pendências</span>
     </div>
   </section>
@@ -157,6 +159,7 @@ const salvarLS=()=>{try{localStorage.setItem('mapa_clientes',JSON.stringify(CUST
 let CUSTOM=lerLS('mapa_clientes',[]);
 let RENOMES=lerLS('mapa_renomes',{});
 let DADOS=[],SEL=null,BUSCA='',MODO='todos',FILTRO_ST=null;
+const LIMITE_VERMELHO=30; // aberta há mais de N dias sem e-mail → vermelho
 let MUDO=localStorage.getItem('mapa_mudo')==='1';
 
 let AC=null;
@@ -234,6 +237,7 @@ function agrupar(){
     const h=hid(r);
     if(!m[h]) m[h]={id:h,aberta:0,aguardando:0,concluida:0,maxIdade:0,itens:[]};
     m[h][r.status]=(m[h][r.status]||0)+1;
+    if(r.status==='aberta'&&idade(r)>LIMITE_VERMELHO) m[h].atrasadas=(m[h].atrasadas||0)+1;
     if(r.status!=='concluida') m[h].maxIdade=Math.max(m[h].maxIdade,idade(r));
     m[h].itens.push(r);
   });
@@ -254,7 +258,7 @@ function renderMatriz(){
   if(!lista.length){document.getElementById('matrix').innerHTML='<div class="empty">Nenhum cliente com este filtro.</div>';return;}
   const cel=(c,n,st)=>{
     if(!n) return `<td class="cell zero">·</td>`;
-    const at=SEL===c.id&&FILTRO_ST===st?' ativo':'';
+    const at=(SEL===c.id&&FILTRO_ST===st?' ativo':'')+(st==='aberta'&&c.atrasadas?' atrasada':'');
     return `<td class="cell${at}" style="background:${corStatus(st)}" data-c="${esc(c.id)}" data-st="${st}" title="${STAT[st]}: ${n} · clique para filtrar">${n}</td>`;
   };
   const linhas=lista.map(c=>{
@@ -274,7 +278,8 @@ function fmtData(iso){
 }
 function itemHtml(r){
   const d=idade(r);
-  const cor=corStatus(r.status);
+  const atrasada=r.status==='aberta'&&d>LIMITE_VERMELHO;
+  const cor=atrasada?'var(--vermelho)':corStatus(r.status);
   const pess=(Array.isArray(r.pessoas)&&r.pessoas.length)?r.pessoas.map(p=>esc(p.nome||'')).filter(Boolean).join(', '):'';
   return `<div class="item" style="--c:${cor}">`+
     `<div class="tx">${esc(r.texto)}</div>`+
