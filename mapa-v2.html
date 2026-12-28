@@ -68,6 +68,7 @@ td.cell.atrasada{box-shadow:inset 0 0 0 3px var(--vermelho)}
 .com{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 .cat-row{display:grid;grid-template-columns:1fr 64px auto auto;gap:8px;align-items:center;margin-bottom:8px}
 .cat-row input[type=text],.cat-row input:not([type]){width:100%}
+.prazo-dest{display:inline-block;background:#FEF3C7;border:1px solid #F59E0B;border-radius:6px;padding:2px 8px;font-weight:700;color:#7C2D12}
 .rasc-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
 .cat-sec{font-weight:700;margin:14px 0 6px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 .stat-banner{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,#60A5FA);border-radius:8px;padding:8px 10px;margin-bottom:10px}
@@ -324,7 +325,7 @@ function itemHtml(r){
     `<dl class="det">`+
       `<div><dt>Tipo</dt><dd>${esc((CAT_TIPOS.find(t=>t.id===r.tipo)||{}).nome||'—')}</dd></div>`+
       `<div><dt>Origem</dt><dd>${esc(r.origem||'—')}</dd></div>`+
-      `<div><dt>Prazo</dt><dd>${r.prazo?fmtData(r.prazo):'sem prazo'}</dd></div>`+
+      `<div><dt>Prazo</dt><dd>${r.prazo?`<span class="prazo-dest">${fmtData(r.prazo)}</span>`:'sem prazo'}</dd></div>`+
       `<div><dt>Situação</dt><dd><b style="color:${cor}">${STAT[r.status]||esc(r.status)}</b></dd></div>`+
       `<div><dt>Último e-mail</dt><dd>${fmtData(r.data_registro)} (há ${d} dias)</dd></div>`+
       (pess?`<div><dt>Pessoas</dt><dd>${pess}</dd></div>`:'')+
@@ -508,7 +509,7 @@ function bannerStatus(r,cor){
   const ev=eventosOrdenados(r);
   const ult=ev.length?ev[ev.length-1].texto:(r.resumo||'');
   return `<div class="stat-banner" style="--c:${cor}"><div class="sb-h"><b>Status atual · ${esc(STAT[r.status]||r.status)}</b>`+
-    `<span>Prazo ${r.prazo?fmtData(r.prazo):'sem prazo'}</span></div>`+
+    `<span>Prazo ${r.prazo?`<span class="prazo-dest">${fmtData(r.prazo)}</span>`:'sem prazo'}</span></div>`+
     `<p>${esc(ult||'Sem atualização registrada.')}</p></div>`;
 }
 function linhaTempo(r){
