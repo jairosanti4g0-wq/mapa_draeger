@@ -534,20 +534,19 @@ function montarRascunho(r,tipo){
   const saud=pessoa?`Olá, ${pessoa}.`:'Olá,';
   const ev=eventosOrdenados(r);
   const ult=ev.length?ev[ev.length-1]:null;
-  const ultTxt=ult?ult.texto:(r.resumo||'sem registro de andamento');
-  const dataUlt=fmtData(ult?ult.data:r.data_registro);
+  const limpo=t=>String(t||'').replace(/^\[(Certo|Provável|Chute)\]\s*/,'').trim();
+  const ultTxt=limpo(ult?ult.texto:(r.resumo||'sem atualização registrada'));
+  const dataUlt=ult?fmtData(ult.data):fmtData(r.data_registro);
   const prazo=r.prazo?fmtData(r.prazo):null;
-  const ref=r.origem?`(${r.origem}) `:'';
+  const assunto=r.origem||r.texto;
   const assin='Atenciosamente,\nJairo Santiago\nSupport Care';
   if(tipo==='resposta'){
-    return `${saud}\n\nSegue a atualização sobre ${r.origem||'a pendência'}: ${ultTxt}\n\n`+
+    return `${saud}\n\nSegue o andamento de ${assunto}:\n${ultTxt}\n\n`+
       (prazo?`Prazo previsto: ${prazo}.\n\n`:'')+
-      `Qualquer dúvida, estamos à disposição.\n\n${assin}`;
+      `${assin}`;
   }
-  return `${saud}\n\nRetomo a pendência ${ref}– ${r.texto}\n\n`+
-    `O último registro que temos é de ${dataUlt}: ${ultTxt}\n\n`+
-    (prazo?`Poderiam nos informar até ${prazo} o andamento para seguirmos com a pendência?`:'Poderiam nos dar um retorno sobre o andamento para seguirmos com a pendência?')+
-    `\n\nFicamos à disposição.\n\n${assin}`;
+  const pergunta=prazo?`Poderiam confirmar o andamento até ${prazo}?`:'Poderiam confirmar o andamento?';
+  return `${saud}\n\nSobre ${assunto}: ${ultTxt} (último registro em ${dataUlt}).\n\n${pergunta}\n\n${assin}`;
 }
 function abrirRascunho(r){
   if(!r) return;
