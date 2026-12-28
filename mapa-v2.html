@@ -66,6 +66,9 @@ td.cell.atrasada{box-shadow:inset 0 0 0 3px var(--vermelho)}
 .det dd{color:var(--text);word-break:break-word;font-size:14px}
 .acoes{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
 .com{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.cat-row{display:grid;grid-template-columns:1fr 64px auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.cat-row input[type=text],.cat-row input:not([type]){width:100%}
+.cat-sec{font-weight:700;margin:14px 0 6px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 .stat-banner{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,#60A5FA);border-radius:8px;padding:8px 10px;margin-bottom:10px}
 .sb-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
 .sb-h b{color:var(--c,var(--text))}
@@ -121,6 +124,7 @@ td.cell.atrasada{box-shadow:inset 0 0 0 3px var(--vermelho)}
   </div>
   <div class="kpis">
     <div class="kpis" id="kpis"></div>
+    <button class="chip" id="btn-cat" data-a="catalogos" data-snd="selecao">⚙ Catálogos</button>
     <button class="chip" id="btn-som" data-snd="off">🔊 Sons ligados</button>
   </div>
 </header>
@@ -172,7 +176,10 @@ td.cell.atrasada{box-shadow:inset 0 0 0 3px var(--vermelho)}
 const SB_URL='https://ktexiyczfzbsfqxbpasi.supabase.co';
 const SB_KEY='sb_publishable_Ky82yrUKctMKpyv0S70tCw_maTAo_7v';
 const NOMES={memorial:'Memorial Petrolina',agam:'Agamenon Magalhães',otavio:'Otávio de Freitas',hapvida:'Hapvida',upe:'Fund. Univ. PE (UPE)',hma:'HM Agreste',sau520:'Sec. Saúde · C007520',sau324:'Sec. Saúde · C007324',sec_saude_c007541:'Sec. Saúde · C007541',fgh:'FGH',nd:'Sem cliente identificado',unimed_recife:'Unimed Recife',unimed_petrolina:'Unimed Petrolina',unimed_maceio:'Unimed Maceió',imip:'IMIP',inst_fernando:'Inst. Fernando Figueira',hewab:'HEWAB',memorial_arcoverde:'Memorial Arcoverde',centro_sf:'Centro Hosp. SF',olhos_vsf:'Olhos VSF',hope:'Hospital de Olhos (HOPE)',maceio_totalcare:'Maceió TotalCare',ifp:'IFP',comprehense:'Comprehense',ana_tavares:'Ana Danielle Tavares',hra:'HRFB (Fernando Bezerra)',fag:'F A G de Oliveira',fms_c008256:'Fundo Municipal (C008256)',fms_c012738:'Fundo Municipal (C012738)',santacasa:'Santa Casa Maceió',esperanca:'Esperança Olinda',sec_pe:'Sec. Saúde PE · C006622',dom_helder:'Dom Helder',neurocardio:'Neurocardio',santa_joana:'Sta Joana Recife',exitoss:'Exitoss (intermediário)',hur3:'HUR III',ashope:'ASHOPE'};
-const STAT={aberta:'Aberta',aguardando:'Aguardando',concluida:'Concluída'};
+let STAT={aberta:'Aberta',aguardando:'Aguardando terceiro',concluida:'Concluída'};
+let COR_STATUS={};
+let CAT_STATUS=[];
+let CAT_TIPOS=[];
 
 const lerLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(_){return d;}};
 const salvarLS=()=>{try{localStorage.setItem('mapa_clientes',JSON.stringify(CUSTOM));localStorage.setItem('mapa_renomes',JSON.stringify(RENOMES));}catch(_){}};
@@ -236,6 +243,13 @@ async function sb(metodo,caminho,corpo){
   if(!r.ok) throw new Error(`Supabase HTTP ${r.status}: ${txt.slice(0,200)}`);
   return txt?JSON.parse(txt):[];
 }
+async function carregarCatalogos(){
+  const rows=await sb('GET','catalogos?select=*&order=ordem.asc');
+  CAT_STATUS=rows.filter(r=>r.tipo_catalogo==='status');
+  CAT_TIPOS=rows.filter(r=>r.tipo_catalogo==='tipo_pendencia');
+  STAT=Object.fromEntries(CAT_STATUS.map(r=>[r.id,r.nome]));
+  COR_STATUS=Object.fromEntries(CAT_STATUS.filter(r=>r.cor).map(r=>[r.id,r.cor]));
+}
 async function carregar(){
   const r=await fetch(SB_URL+'/rest/v1/pendencias?select=*&order=data_registro.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
   if(!r.ok) throw new Error('HTTP '+r.status);
@@ -267,6 +281,7 @@ function agrupar(){
 }
 
 function corStatus(st){
+  if(COR_STATUS[st]) return COR_STATUS[st];
   if(st==='aberta') return 'var(--aberta)';
   if(st==='aguardando') return 'var(--aguard)';
   return 'var(--conc)';
@@ -306,6 +321,7 @@ function itemHtml(r){
     `<div class="tx">${esc(r.texto)}</div>`+
     bannerStatus(r,cor)+
     `<dl class="det">`+
+      `<div><dt>Tipo</dt><dd>${esc((CAT_TIPOS.find(t=>t.id===r.tipo)||{}).nome||'—')}</dd></div>`+
       `<div><dt>Origem</dt><dd>${esc(r.origem||'—')}</dd></div>`+
       `<div><dt>Prazo</dt><dd>${r.prazo?fmtData(r.prazo):'sem prazo'}</dd></div>`+
       `<div><dt>Situação</dt><dd><b style="color:${cor}">${STAT[r.status]||esc(r.status)}</b></dd></div>`+
@@ -344,7 +360,7 @@ function renderPainel(){
     return `<div class="grp">${titulo} · ${arr.length}</div>`+(arr.map(itemHtml).join('')||'<div class="empty">Nenhuma</div>');
   };
   const filtro=FILTRO_ST?`<div class="filtro"><span>Filtrando: <b>${STAT[FILTRO_ST]}</b></span><button class="btn" data-a="limpar-filtro">Limpar ×</button></div>`:'';
-  const grupos=[['aberta','Abertas'],['aguardando','Aguardando'],['concluida','Concluídas']].filter(([st])=>!FILTRO_ST||st===FILTRO_ST);
+  const grupos=Object.keys(STAT).map(st=>[st,STAT[st]]).filter(([st])=>!FILTRO_ST||st===FILTRO_ST);
   lista.innerHTML=filtro+grupos.map(([st,t])=>grupo(st,t)).join('');
 }
 
@@ -388,6 +404,7 @@ function formPend(p){
   return `<label>Texto da pendência<textarea name="texto" required rows="3">${esc(p.texto||'')}</textarea></label>`+
     `<div class="row2"><label>Cliente<select name="cliente">${opts}</select></label>`+
     `<label>Situação<select name="status">${sts}</select></label></div>`+
+    `<label>Tipo de pendência<select name="tipo"><option value="">— sem tipo —</option>${CAT_TIPOS.map(t=>`<option value="${esc(t.id)}" ${p.tipo===t.id?'selected':''}>${esc(t.nome)}</option>`).join('')}</select></label>`+
     `<div class="row2"><label>Origem<input name="origem" value="${esc(p.origem||'')}"></label>`+
     `<label>Pessoas<input name="pessoas" value="${esc(pess)}" placeholder="separe por vírgula"></label></div>`+
     `<div class="row2"><label>Prazo<input type="date" name="prazo" value="${esc(p.prazo||'')}"></label>`+
@@ -405,6 +422,7 @@ async function salvarPend(fd,orig){
     hospital_id:(fd.get('cliente')||'nd').toString(),
     texto,
     status,
+    tipo:(fd.get('tipo')||'').toString()||null,
     origem:(fd.get('origem')||'').toString().trim()||null,
     prazo:(fd.get('prazo')||'').toString()||null,
     data_registro:(fd.get('data')||'').toString()||isoHoje(),
@@ -504,6 +522,75 @@ function rodape(r,d){
   const ultima=ev.length?ev[ev.length-1].data:r.data_registro;
   return `<div class="rod"><span>✉ ${emails} e-mails · ${ev.length} eventos</span>`+
     `<span>⏱ ${d} d desde o último e-mail</span><span>último: ${fmtData(ultima)}</span></div>`;
+}
+
+/* ---------- catálogos de status e tipos ---------- */
+const USO_BASE=new Set(['aberta','aguardando','concluida']);
+function slugCat(nome){
+  return nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
+}
+function htmlLinhaCat(c,tipo){
+  return `<div class="cat-row"><input data-campo="nome" value="${esc(c.nome)}">`+
+    (tipo==='status'?`<input type="color" data-campo="cor" value="${esc(c.cor||'#60A5FA')}">`:'<span></span>')+
+    `<button type="button" class="btn" data-a="cat-salvar" data-id="${esc(c.id)}" data-snd="off">Salvar</button>`+
+    `<button type="button" class="btn perigo" data-a="cat-excluir" data-id="${esc(c.id)}" data-snd="off">Excluir</button></div>`;
+}
+function htmlNovoCat(tipo){
+  return `<div class="cat-row"><input data-campo="nome" placeholder="Novo ${tipo==='status'?'status':'tipo de pendência'}">`+
+    (tipo==='status'?`<input type="color" data-campo="cor" value="#60A5FA">`:'<span></span>')+
+    `<button type="button" class="btn pri" data-a="cat-novo" data-tipo="${tipo}" data-snd="adicionar">Adicionar</button><span></span></div>`;
+}
+function corpoCatalogos(){
+  return `<div class="cat-sec">Situações (status)</div>`+
+    CAT_STATUS.map(c=>htmlLinhaCat(c,'status')).join('')+htmlNovoCat('status')+
+    `<div class="cat-sec">Tipos de pendência</div>`+
+    CAT_TIPOS.map(c=>htmlLinhaCat(c,'tipo_pendencia')).join('')+htmlNovoCat('tipo_pendencia')+
+    `<p class="hint">Situações base (Aberta, Aguardando terceiro, Concluída) não podem ser excluídas. Itens em uso não podem ser excluídos: renomeie-os.</p>`;
+}
+function abrirCatalogos(){
+  abrirModal('Catálogos',corpoCatalogos(),async()=>{});
+}
+async function recarregarCatalogos(){
+  await carregarCatalogos();
+  document.getElementById('m-corpo').innerHTML=corpoCatalogos();
+  renderTudo();
+}
+async function catNovo(b){
+  const linha=b.closest('.cat-row');
+  const nome=(linha.querySelector('[data-campo=nome]').value||'').trim();
+  const cor=linha.querySelector('[data-campo=cor]')?.value||null;
+  const tipo=b.dataset.tipo;
+  if(!nome) return som('erro');
+  const ordem=(tipo==='status'?CAT_STATUS:CAT_TIPOS).length+1;
+  const id=(tipo==='status'?'st-':'tp-')+slugCat(nome)+'-'+Math.random().toString(36).slice(2,6);
+  try{
+    await sb('POST','catalogos',{id,tipo_catalogo:tipo,nome,cor,ordem});
+    som('adicionar');
+    await recarregarCatalogos();
+  }catch(err){ som('erro'); alert('Não consegui cadastrar: '+err.message); }
+}
+async function catSalvar(b){
+  const linha=b.closest('.cat-row');
+  const id=b.dataset.id;
+  const nome=(linha.querySelector('[data-campo=nome]').value||'').trim();
+  const cor=linha.querySelector('[data-campo=cor]')?.value||null;
+  if(!nome) return som('erro');
+  try{
+    await sb('PATCH',`catalogos?id=eq.${encodeURIComponent(id)}`,{nome,cor});
+    som('editar');
+    await recarregarCatalogos();
+  }catch(err){ som('erro'); alert('Não consegui salvar: '+err.message); }
+}
+async function catExcluir(b){
+  const id=b.dataset.id;
+  if(USO_BASE.has(id)) return som('erro');
+  const usos=DADOS.filter(r=>r.status===id||r.tipo===id).length;
+  if(usos>0){ som('erro'); return alert(`Este item está em uso por ${usos} pendência(s). Renomeie em vez de excluir.`); }
+  try{
+    await sb('DELETE',`catalogos?id=eq.${encodeURIComponent(id)}`);
+    som('excluir');
+    await recarregarCatalogos();
+  }catch(err){ som('erro'); alert('Não consegui excluir: '+err.message); }
 }
 
 /* ---------- histórico e comentários ---------- */
@@ -609,6 +696,10 @@ document.addEventListener('click',e=>{
   if(a==='nova-pend') return abrirFormPend(null);
   if(a==='editar-pend') return abrirFormPend(DADOS.find(r=>String(r.id)===String(id))||null);
   if(a==='excluir-pend') return excluirPend(id);
+  if(a==='catalogos') return abrirCatalogos();
+  if(a==='cat-novo') return catNovo(b);
+  if(a==='cat-salvar') return catSalvar(b);
+  if(a==='cat-excluir') return catExcluir(b);
   if(a==='novo-cli') return abrirFormCli(null);
   if(a==='renomear-cli'){ if(SEL) abrirFormCli(SEL); return; }
   if(a==='excluir-cli') return excluirCli(SEL);
@@ -617,7 +708,7 @@ document.addEventListener('click',e=>{
 });
 
 atualizarBtnSom();
-carregar().then(d=>{DADOS=d;renderTudo();}).catch(err=>{
+Promise.all([carregar(),carregarCatalogos().catch(()=>{})]).then(([d])=>{DADOS=d;renderTudo();}).catch(err=>{
   document.getElementById('matrix').innerHTML='<div class="err">Não consegui ler o Supabase: '+esc(err.message)+'</div>';
 });
 </script>
