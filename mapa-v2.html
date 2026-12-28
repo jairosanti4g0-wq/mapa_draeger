@@ -83,6 +83,15 @@ td.cell.atrasada{box-shadow:inset 0 0 0 3px var(--vermelho)}
 .tl-t{color:var(--text);line-height:1.45}
 .rod{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px;margin-top:8px}
 .com summary{cursor:pointer;color:var(--text);font-size:14px;font-weight:600;margin-bottom:8px}
+.com > summary.sum-hist{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent,#0F9D7A);color:#fff;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:700;list-style:none;margin-bottom:10px;box-shadow:0 2px 6px rgba(15,157,122,.25)}
+.com > summary.sum-hist::-webkit-details-marker{display:none}
+.com > summary.sum-hist span{font-size:13px;font-weight:600;opacity:.9}
+.etapa{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;background:var(--card)}
+.etapa-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;font-size:15px}
+.etapa-h span{color:var(--muted);font-size:12px;align-self:center}
+.novo{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
+.novo textarea{flex:1;min-width:220px}
+.etapa-in{min-width:200px;flex:0 1 220px}
 .resumo{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:14px;line-height:1.5}
 .resumo b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
 .coms{list-style:none;margin-bottom:8px;font-size:14px;line-height:1.45}
@@ -189,7 +198,7 @@ let CUSTOM=lerLS('mapa_clientes',[]);
 let RENOMES=lerLS('mapa_renomes',{});
 let DADOS=[],SEL=null,BUSCA='',MODO='todos',FILTRO_ST=null;
 const LIMITE_VERMELHO=30; // aberta há mais de N dias sem e-mail → vermelho
-const ABERTOS=new Set(); // blocos de histórico abertos (preservados entre renderizações)
+const FECHADOS=new Set(); // blocos de histórico fechados pelo usuário (abertos por padrão)
 let MUDO=localStorage.getItem('mapa_mudo')==='1';
 
 let AC=null;
@@ -512,12 +521,27 @@ function bannerStatus(r,cor){
     `<span>Prazo ${r.prazo?`<span class="prazo-dest">${fmtData(r.prazo)}</span>`:'sem prazo'}</span></div>`+
     `<p>${esc(ult||'Sem atualização registrada.')}</p></div>`;
 }
+function etapasConhecidas(){
+  const set=new Set();
+  DADOS.forEach(r=>(Array.isArray(r.comentarios)?r.comentarios:[]).forEach(c=>{ if(c.etapa) set.add(c.etapa); }));
+  return [...set].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+}
 function linhaTempo(r){
   const ev=eventosOrdenados(r);
   if(!ev.length) return '<div class="empty">Nenhum evento registrado ainda.</div>';
-  return `<ol class="tl">`+ev.map(c=>
-    `<li><span class="tl-d">${fmtData(c.data)}</span><span class="tl-a">${esc(c.autor||'')}</span><span class="tl-t">${esc(c.texto)}</span></li>`
-  ).join('')+`</ol>`;
+  const grupos=new Map();
+  ev.forEach(c=>{
+    const k=(c.etapa||'').toString().trim()||'Sem etapa';
+    if(!grupos.has(k)) grupos.set(k,[]);
+    grupos.get(k).push(c);
+  });
+  return [...grupos.entries()].map(([k,arr])=>
+    `<section class="etapa"><div class="etapa-h"><b>${esc(k)}</b>`+
+    `<span>${arr.length} evento(s) · ${fmtData(arr[0].data)}${arr.length>1?' a '+fmtData(arr[arr.length-1].data):''}</span></div>`+
+    `<ol class="tl">`+arr.map(c=>
+      `<li><span class="tl-d">${fmtData(c.data)}</span><span class="tl-a">${esc(c.autor||'')}</span><span class="tl-t">${esc(c.texto)}</span></li>`
+    ).join('')+`</ol></section>`
+  ).join('');
 }
 function rodape(r,d){
   const ev=eventosOrdenados(r);
@@ -641,14 +665,17 @@ async function catExcluir(b){
 /* ---------- histórico e comentários ---------- */
 function blocoCom(r){
   const coms=Array.isArray(r.comentarios)?r.comentarios:[];
-  return `<details class="com" data-id="${esc(r.id)}" ${ABERTOS.has(String(r.id))?'open':''}>`+
-    `<summary>Histórico e comentários · ${coms.length}</summary>`+
+  const lista=etapasConhecidas().map(e=>`<option value="${esc(e)}"></option>`).join('');
+  return `<details class="com" data-id="${esc(r.id)}" ${FECHADOS.has(String(r.id))?'':'open'}>`+
+    `<summary class="sum-hist">Histórico por etapa <span>${coms.length} evento(s)</span></summary>`+
     (r.resumo
       ?`<div class="resumo"><b>Resumo do histórico</b><p>${esc(r.resumo)}</p></div>`
       :`<div class="empty">Resumo ainda não gerado.</div>`)+
     linhaTempo(r)+
-    `<div class="novo"><textarea rows="2" placeholder="Novo comentário…"></textarea>`+
-    `<button class="btn pri" data-a="add-com" data-id="${esc(r.id)}" data-snd="off">Comentar</button></div>`+
+    `<div class="novo"><input class="etapa-in" list="etapas-lista" placeholder="Etapa (ex.: Peças, Faturamento)">`+
+    `<datalist id="etapas-lista">${lista}</datalist>`+
+    `<textarea rows="2" placeholder="Novo evento / comentário…"></textarea>`+
+    `<button class="btn pri" data-a="add-com" data-id="${esc(r.id)}" data-snd="off">Registrar</button></div>`+
     `</details>`;
 }
 async function comentar(id,botao){
@@ -657,13 +684,14 @@ async function comentar(id,botao){
   if(!texto){ som('erro'); return; }
   const r=DADOS.find(x=>String(x.id)===String(id));
   if(!r) return;
-  const novos=[...(Array.isArray(r.comentarios)?r.comentarios:[]),{data:isoHoje(),texto,autor:'Jairo'}];
+  const etapa=(botao.closest('.novo').querySelector('.etapa-in').value||'').trim()||null;
+  const novos=[...(Array.isArray(r.comentarios)?r.comentarios:[]),{data:isoHoje(),texto,autor:'Jairo',etapa}];
   botao.disabled=true;
   try{
     const [row]=await sb('PATCH',`pendencias?id=eq.${encodeURIComponent(id)}`,{comentarios:novos});
     const i=DADOS.findIndex(x=>String(x.id)===String(id));
     if(i>=0) DADOS[i]=row||{...r,comentarios:novos};
-    ABERTOS.add(String(id));
+    FECHADOS.delete(String(id));
     som('adicionar');
     renderTudo();
   }catch(err){
@@ -676,7 +704,7 @@ async function comentar(id,botao){
 document.addEventListener('toggle',e=>{
   const d=e.target;
   if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('com')) return;
-  if(d.open) ABERTOS.add(d.dataset.id); else ABERTOS.delete(d.dataset.id);
+  if(d.open) FECHADOS.delete(d.dataset.id); else FECHADOS.add(d.dataset.id);
 },true);
 
 /* ---------- eventos ---------- */
