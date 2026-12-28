@@ -66,6 +66,17 @@ td.cell.atrasada{box-shadow:inset 0 0 0 3px var(--vermelho)}
 .det dd{color:var(--text);word-break:break-word;font-size:14px}
 .acoes{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
 .com{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.stat-banner{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,#60A5FA);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.sb-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+.sb-h b{color:var(--c,var(--text))}
+.stat-banner p{font-size:14px;line-height:1.5}
+.tl{list-style:none;margin:6px 0 10px 6px;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 10px;display:grid;gap:2px;font-size:14px}
+.tl li::before{content:'';position:absolute;left:-21px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid #60A5FA}
+.tl-d{font-size:12px;color:var(--muted);font-weight:600}
+.tl-a{font-size:12px;color:var(--muted)}
+.tl-t{color:var(--text);line-height:1.45}
+.rod{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px;margin-top:8px}
 .com summary{cursor:pointer;color:var(--text);font-size:14px;font-weight:600;margin-bottom:8px}
 .resumo{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:14px;line-height:1.5}
 .resumo b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
@@ -293,6 +304,7 @@ function itemHtml(r){
   const pess=(Array.isArray(r.pessoas)&&r.pessoas.length)?r.pessoas.map(p=>esc(p.nome||'')).filter(Boolean).join(', '):'';
   return `<div class="item" style="--c:${cor}">`+
     `<div class="tx">${esc(r.texto)}</div>`+
+    bannerStatus(r,cor)+
     `<dl class="det">`+
       `<div><dt>Origem</dt><dd>${esc(r.origem||'—')}</dd></div>`+
       `<div><dt>Prazo</dt><dd>${r.prazo?fmtData(r.prazo):'sem prazo'}</dd></div>`+
@@ -300,7 +312,7 @@ function itemHtml(r){
       `<div><dt>Último e-mail</dt><dd>${fmtData(r.data_registro)} (há ${d} dias)</dd></div>`+
       (pess?`<div><dt>Pessoas</dt><dd>${pess}</dd></div>`:'')+
     `</dl>`+
-    `${blocoCom(r)}<div class="acoes">`+
+    `${blocoCom(r)}${rodape(r,d)}<div class="acoes">`+
       `<button class="btn" data-a="editar-pend" data-id="${esc(r.id)}" data-snd="selecao">Editar</button>`+
       `<button class="btn perigo" data-a="excluir-pend" data-id="${esc(r.id)}" data-snd="off">Excluir</button>`+
     `</div>`+
@@ -468,6 +480,32 @@ function excluirCli(id){
   fecharPainel();
 }
 
+/* ---------- linha do tempo do caso ---------- */
+function eventosOrdenados(r){
+  return (Array.isArray(r.comentarios)?r.comentarios:[]).slice().sort((a,b)=>String(a.data||'').localeCompare(String(b.data||'')));
+}
+function bannerStatus(r,cor){
+  const ev=eventosOrdenados(r);
+  const ult=ev.length?ev[ev.length-1].texto:(r.resumo||'');
+  return `<div class="stat-banner" style="--c:${cor}"><div class="sb-h"><b>Status atual · ${esc(STAT[r.status]||r.status)}</b>`+
+    `<span>Prazo ${r.prazo?fmtData(r.prazo):'sem prazo'}</span></div>`+
+    `<p>${esc(ult||'Sem atualização registrada.')}</p></div>`;
+}
+function linhaTempo(r){
+  const ev=eventosOrdenados(r);
+  if(!ev.length) return '<div class="empty">Nenhum evento registrado ainda.</div>';
+  return `<ol class="tl">`+ev.map(c=>
+    `<li><span class="tl-d">${fmtData(c.data)}</span><span class="tl-a">${esc(c.autor||'')}</span><span class="tl-t">${esc(c.texto)}</span></li>`
+  ).join('')+`</ol>`;
+}
+function rodape(r,d){
+  const ev=eventosOrdenados(r);
+  const emails=ev.filter(c=>c.autor==='E-mails').length;
+  const ultima=ev.length?ev[ev.length-1].data:r.data_registro;
+  return `<div class="rod"><span>✉ ${emails} e-mails · ${ev.length} eventos</span>`+
+    `<span>⏱ ${d} d desde o último e-mail</span><span>último: ${fmtData(ultima)}</span></div>`;
+}
+
 /* ---------- histórico e comentários ---------- */
 function blocoCom(r){
   const coms=Array.isArray(r.comentarios)?r.comentarios:[];
@@ -476,7 +514,7 @@ function blocoCom(r){
     (r.resumo
       ?`<div class="resumo"><b>Resumo do histórico</b><p>${esc(r.resumo)}</p></div>`
       :`<div class="empty">Resumo ainda não gerado.</div>`)+
-    `<ul class="coms">${coms.map(c=>`<li><span>${fmtData(c.data)} · ${esc(c.autor||'')}</span>${esc(c.texto)}</li>`).join('')}</ul>`+
+    linhaTempo(r)+
     `<div class="novo"><textarea rows="2" placeholder="Novo comentário…"></textarea>`+
     `<button class="btn pri" data-a="add-com" data-id="${esc(r.id)}" data-snd="off">Comentar</button></div>`+
     `</details>`;
